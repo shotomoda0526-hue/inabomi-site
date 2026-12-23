@@ -41,7 +41,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hero .btn:focus-visible { outline-color: var(--white); }
 .loop { width: 100%; height: auto; display: block; }
 .loop text { font-family: inherit; fill: #ffffff; font-size: 14px; }
-.loop .sub { fill: #b9c8d6; font-size: 13px; }
 
 /* 各セクション */
 .sec { padding: 88px 0; }
