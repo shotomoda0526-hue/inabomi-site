@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://inabomi.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/"/>
+  </url>
+  <url>
+    <loc>https://inabomi.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/"/>
+  </url>
+  <url>
+    <loc>https://inabomi.com/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/privacy/"/>
+  </url>
+  <url>
+    <loc>https://inabomi.com/en/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/privacy/"/>
   </url>
 </urlset>
