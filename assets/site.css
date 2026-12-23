@@ -124,7 +124,7 @@ footer small { margin-left: auto; font-size: 13px; }
     .systems thead { position: absolute; left: -9999px; }
     .systems, .systems tbody, .systems tr, .systems th, .systems td { display: block; }
     .systems tr { border: 1px solid var(--line); margin-bottom: 12px; padding: 12px 16px; }
-    .systems th, .systems td { border: 0; padding: 2px 0; }
+    .systems th, .systems td, .systems tbody th { border: 0; padding: 2px 0; width: auto; }
     .doc { padding: 48px 20px 72px; }
     .mail { font-size: 20px; }
     .js .menu.open { padding: 4px 20px 20px; }
