@@ -65,7 +65,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .systems { width: 100%; border-collapse: collapse; margin-top: 14px; background: var(--white); }
 .systems th, .systems td { text-align: left; vertical-align: top; padding: 13px 18px; border: 1px solid var(--line); font-size: 15px; color: var(--text); }
 .systems thead th { background: #e3eaf0; color: var(--navy); font-weight: 700; }
-.systems tbody th { color: var(--navy); font-weight: 700; white-space: nowrap; }
+.systems tbody th { color: var(--navy); font-weight: 700; width: 24%; }
 .sub-block { margin-top: 52px; }
 .note { margin-top: 14px; font-size: 14px; }
 .flow { list-style: none; counter-reset: s; }
