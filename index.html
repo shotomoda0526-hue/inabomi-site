@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/site.css?v=20261229b">
-    <script src="/assets/site.js?v=20261229b" defer></script>
-    <script src="/assets/hmi.js?v=20261229b" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=20261229d">
+    <script src="/assets/site.js?v=20261229d" defer></script>
+    <script src="/assets/hmi.js?v=20261229d" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -68,23 +68,25 @@
 <script type="application/json" class="hmi-text">{"run": "運転中", "stop": "停止中", "auto": "自動", "man": "手動", "pStop": "ポンプを停止", "pStart": "ポンプを起動", "sSv": "液位の目標値", "sMv": "調節弁の開度", "pause": "一時停止", "resume": "再開", "mAuto": "自動制御中：液位は目標値で安定しています。", "mMove": "自動制御中：目標値に合わせて調節弁を動かしています。", "mMan": "手動操作中：調節弁の開度をご自身で動かせます。", "mStop": "ポンプ停止中：液が出ていかないため、液位が上がります。", "mStopAuto": "ポンプ停止中：液位を保つため、調節弁が閉じていきます。", "mHigh": "液位高警報：LIC-101 が 85 % を超えました。", "mTrip": "液位低低：ポンプを保護するため自動停止しました。"}</script>
 <div class="hmi-top"><strong>液面制御 デモ画面</strong><div class="seg hmi-theme" role="group" aria-label="配色の切り替え"><button type="button" data-set="gray" aria-pressed="true">グレースケール</button><button type="button" data-set="color" aria-pressed="false">従来の配色</button></div></div>
 <svg viewBox="0 0 480 284" aria-hidden="true">
-<path class="sig on" data-k="sig" d="M350 92V20H92V34"/>
-<path class="pipe" d="M8 74H196V96M272 214H470"/><path class="flow" data-k="flowin" d="M8 74H196V96"/><path class="flow" data-k="flowout" d="M272 214H470"/>
+<path class="sig on" data-k="sig" d="M318 30H92V48"/>
+<path class="pipe" d="M8 74H196V96M272 214H470"/>
 <rect class="eq" x="162" y="84" width="112" height="150" rx="4"/><rect class="liq" data-k="liq" x="164" y="144.4" width="108" height="87.6"/>
 <path class="tick" d="M274 107.9h9M274 224.7h9"/><text x="287" y="113">H</text>
 <g data-k="svmark" transform="translate(0 144.4)"><path d="M160 0l-11-6v12z" fill="var(--h-sv)"/></g>
-<g data-k="valve" class="sw on"><path d="M74 60v28l36-28v28z"/></g><path class="tick" d="M92 74V52"/><g data-k="stem"><path class="eq" d="M78 52a14 13 0 0 1 28 0z"/></g>
-<text x="92" y="110" text-anchor="middle">FV-101</text><text class="val" data-k="pos" x="92" y="131" text-anchor="middle">50 %</text>
-<g class="lvbox" data-k="lvbox"><rect x="318" y="116" width="82" height="29"/><text x="322" y="111">LIC-101</text><text class="val" data-k="lvtxt" x="324" y="137">60.0 %</text></g><text data-k="mode" x="408" y="137">自動</text>
-<g class="mark" data-k="mark" style="display:none"><path d="M303 118l14 25h-28z"/><text x="303" y="139" text-anchor="middle">1</text></g>
-<g data-k="pump" class="sw on"><circle cx="350" cy="214" r="23"/></g><path class="rotor" data-k="rotor" transform="translate(350 214)" d="M-15 0H15M0 -15V15"/>
-<text x="350" y="257" text-anchor="middle">P-101</text><text data-k="pstate" x="350" y="276" text-anchor="middle">運転中</text>
+<g data-k="valve" class="sw on"><path d="M74 60v28l36-28v28z"/></g><path class="tick" d="M92 74V61"/><path class="eq" d="M78 61a14 13 0 0 1 28 0z"/>
+<text x="92" y="110" text-anchor="middle">LV-101</text>
+<text x="324" y="36">LIC-101</text><text data-k="mode" x="324" y="58">AUT</text><text data-k="stat" x="376" y="58">NR</text>
+<g class="lvbox" data-k="lvbox"><rect x="318" y="65" width="126" height="25"/></g><text x="324" y="84">PV</text><text class="val" data-k="lvtxt" x="438" y="84" text-anchor="end">60.0 %</text>
+<text x="324" y="108">SV</text><text data-k="svtxt" x="438" y="108" text-anchor="end">60.0 %</text><text x="324" y="131">MV</text><text data-k="mvtxt" x="438" y="131" text-anchor="end">50.0 %</text>
+<g class="mark" data-k="mark" style="display:none"><path d="M461 65l14 25h-28z"/><text x="461" y="86" text-anchor="middle">1</text></g>
+<g data-k="pump" class="sw on"><circle cx="350" cy="214" r="23"/></g><path class="rotor" d="M340 195L371 214L340 233"/>
+<text x="350" y="257" text-anchor="middle">P-101</text><text data-k="pstate" x="350" y="276" text-anchor="middle">RUN</text>
 <text x="472" y="176" text-anchor="end">FI-102</text><text class="val" data-k="qtxt" x="472" y="199" text-anchor="end">12.0 m³/h</text>
 <text x="218" y="256" text-anchor="middle">T-101</text></svg>
 <div class="hmi-low"><div class="hmi-tl"><b>液位の動き（直近60秒）</b><i>目標値</i></div><canvas class="hmi-trend" aria-hidden="true"></canvas>
 <p class="hmi-msg" role="status">自動制御中：液位は目標値で安定しています。</p>
 <div class="hmi-ctl"><button type="button" class="b-pump">ポンプを停止</button><div class="seg" role="group" aria-label="制御モード"><button type="button" class="b-auto" aria-pressed="true">自動</button><button type="button" class="b-man" aria-pressed="false">手動</button></div><label><span><span class="hmi-slabel">液位の目標値</span><span class="hmi-sout">60 %</span></span><input class="hmi-slider" type="range" min="20" max="95" value="60"></label></div>
-<div class="hmi-ctl"><button type="button" class="b-demo">警報を出してみる</button><button type="button" class="b-reset">最初に戻す</button><button type="button" class="b-pause">一時停止</button></div></div></div>
+<div class="hmi-ctl"><button type="button" class="b-demo">警報を出してみる</button><button type="button" class="b-ack" disabled>警報確認</button><button type="button" class="b-reset">最初に戻す</button><button type="button" class="b-pause">一時停止</button></div></div></div>
 <p class="hmi-cap">※ 操作できる説明用のデモです。実際の設備とはつながっていません。</p></div>
     </div>
 </section>

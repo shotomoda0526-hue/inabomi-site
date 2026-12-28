@@ -5,17 +5,16 @@
     if (!root) return;
     var T = JSON.parse(root.querySelector('.hmi-text').textContent);
     var $ = function (s) { return root.querySelector(s); };
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* 状態：lv=液位% sv=目標% mv=弁の指令% pos=弁の実開度% q=ポンプ流量0〜1 */
-    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, trip: false, hi: false, paused: false };
+    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, trip: false, hi: false, ack: true, paused: false };
     var HI = 85, HI_OFF = 83, LL = 5, KP = 2.5, TI = 12;
-    var hist = [], histT = 0, spin = 0, dashIn = 0, dashOut = 0;
+    var hist = [], histT = 0, drawT = 0;
     var cv = $('.hmi-trend'), cx = cv.getContext('2d'), col = {};
 
     var el = {};
-    ['liq', 'svmark', 'stem', 'valve', 'pump', 'rotor', 'flowin', 'flowout', 'sig', 'lvbox', 'mark', 'lvtxt', 'pos', 'qtxt', 'pstate', 'mode'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
-    var bPump = $('.b-pump'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause');
+    ['liq', 'svmark', 'valve', 'pump', 'sig', 'lvbox', 'mark', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'mode', 'stat'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
+    var bPump = $('.b-pump'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
     var slider = $('.hmi-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg');
 
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -36,33 +35,32 @@
         s.pos += clamp(s.mv - s.pos, -40 * dt, 40 * dt);
         s.q += clamp((s.run ? 1 : 0) - s.q, -1.2 * dt, 1.2 * dt);
         s.lv = clamp(s.lv + (0.08 * s.pos - 4 * s.q) * dt, 0, 100);
-        if (s.lv <= LL && s.run) { s.run = false; s.trip = true; syncControls(); }
+        if (s.lv <= LL && s.run) { s.run = false; s.trip = true; s.ack = false; syncControls(); }
         if (s.trip && s.lv > 12) s.trip = false;
-        s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
+        var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
+        if (s.hi && !was) s.ack = false;
         histT += dt;
         if (histT >= 0.25) { histT = 0; hist.push([s.lv, s.sv, s.auto]); if (hist.length > 240) hist.shift(); }
-        dashIn -= s.pos * 0.9 * dt;
-        dashOut -= s.q * 45 * dt;
-        spin = (spin + s.q * 300 * dt) % 360;
     }
     function draw() {
         var h = 146 * s.lv / 100;
         el.liq.setAttribute('y', 232 - h); el.liq.setAttribute('height', h);
         el.svmark.setAttribute('transform', 'translate(0 ' + (232 - 146 * s.sv / 100) + ')');
         el.svmark.style.opacity = s.auto ? 1 : 0;
-        el.stem.setAttribute('transform', 'translate(0 ' + (-s.pos * 0.08) + ')');
+        var al = s.hi || s.trip;
         el.valve.classList.toggle('on', s.pos > 2);
         el.pump.classList.toggle('on', s.run);
-        el.rotor.setAttribute('transform', 'translate(350 214) rotate(' + (calm ? 0 : spin) + ')');
-        el.flowin.style.strokeDashoffset = calm ? 0 : dashIn; el.flowin.style.opacity = s.pos > 2 ? 1 : 0;
-        el.flowout.style.strokeDashoffset = calm ? 0 : dashOut; el.flowout.style.opacity = s.q > 0.05 ? 1 : 0;
         el.sig.classList.toggle('on', s.auto);
-        el.lvbox.classList.toggle('hi', s.hi); el.mark.style.display = s.hi ? '' : 'none';
+        el.lvbox.classList.toggle('hi', al); el.lvbox.classList.toggle('blink', al && !s.ack);
+        el.mark.style.display = al ? '' : 'none'; el.mark.classList.toggle('blink', al && !s.ack);
         el.lvtxt.textContent = s.lv.toFixed(1) + ' %';
-        el.pos.textContent = Math.round(s.pos) + ' %';
+        el.svtxt.textContent = s.sv.toFixed(1) + ' %';
+        el.mvtxt.textContent = s.mv.toFixed(1) + ' %';
         el.qtxt.textContent = (12 * s.q).toFixed(1) + ' m³/h';
-        el.pstate.textContent = s.run ? T.run : T.stop;
-        el.mode.textContent = s.auto ? T.auto : T.man;
+        el.pstate.textContent = s.run ? 'RUN' : 'STOP';
+        el.mode.textContent = s.auto ? 'AUT' : 'MAN';
+        el.stat.textContent = s.trip ? 'LL' : s.hi ? 'HI' : 'NR';
+        bAck.disabled = !(al && !s.ack);
         if (!s.auto) { if (document.activeElement !== slider) slider.value = s.mv; }
         sOut.textContent = Math.round(s.auto ? s.sv : s.mv) + ' %';
         if (s.trip) setMsg(T.mTrip, true);
@@ -95,15 +93,16 @@
     }
     function setAuto(a) {
         if (a && !s.auto) { s.sv = clamp(Math.round(s.sv), 20, 95); s.it = s.mv - KP * (s.sv - s.lv); }
-        s.auto = a; syncControls();
+        s.auto = a; syncControls(); draw();
     }
-    bPump.addEventListener('click', function () { if (!s.run && s.lv <= 12) { s.trip = true; } else { s.run = !s.run; s.trip = false; } syncControls(); });
+    bPump.addEventListener('click', function () { if (!s.run && s.lv <= 12) { s.trip = true; } else { s.run = !s.run; s.trip = false; } syncControls(); draw(); });
+    bAck.addEventListener('click', function () { s.ack = true; draw(); });
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });
-    slider.addEventListener('input', function () { if (s.auto) s.sv = +slider.value; else s.mv = +slider.value; });
+    slider.addEventListener('input', function () { if (s.auto) s.sv = +slider.value; else s.mv = +slider.value; sOut.textContent = slider.value + ' %'; });
     bDemo.addEventListener('click', function () { s.run = true; s.trip = false; s.paused = false; bPause.textContent = T.pause; setAuto(false); s.mv = 100; syncControls(); });
     bPause.addEventListener('click', function () { s.paused = !s.paused; bPause.textContent = s.paused ? T.resume : T.pause; });
-    $('.b-reset').addEventListener('click', function () { s.run = true; s.trip = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
+    $('.b-reset').addEventListener('click', function () { s.run = true; s.trip = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
     root.querySelectorAll('.hmi-theme button').forEach(function (b) {
         b.addEventListener('click', function () {
             root.dataset.theme = b.dataset.set;
@@ -117,9 +116,12 @@
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(root);
     function loop(t) {
         var dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
-        if (seen && !s.paused) { step(dt); draw(); } else if (seen) draw();
+        if (seen && !s.paused) step(dt);
+        /* DCS画面と同じく、表示は1秒ごとに更新する */
+        if (seen && t - drawT >= 1000) { drawT = t; draw(); }
         requestAnimationFrame(loop);
     }
+    window.addEventListener('resize', draw);
     seed(); readColors(); syncControls(); draw();
     requestAnimationFrame(loop);
     root.hmiState = s;
