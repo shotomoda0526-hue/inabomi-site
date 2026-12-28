@@ -33,14 +33,65 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 
 /* 冒頭 */
 .hero { background: var(--navy); color: var(--white); }
-.hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; padding-top: 80px; padding-bottom: 80px; }
-.hero h1 { font-size: clamp(27px, 3.7vw, 45px); font-weight: 700; line-height: 1.5; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 56px; align-items: center; padding-top: 56px; padding-bottom: 64px; }
+.hero h1 { font-size: clamp(27px, 3.1vw, 40px); font-weight: 700; line-height: 1.5; }
 .hero p { margin-top: 24px; font-size: 17px; color: #d5dfe9; max-width: 34em; }
 .btn { display: inline-block; margin-top: 36px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; padding: 13px 32px; border-radius: 4px; }
 .btn:hover { background: #dce6ef; }
 .hero .btn:focus-visible { outline-color: var(--white); }
 .loop { width: 100%; height: auto; display: block; }
 .loop text { font-family: inherit; fill: #ffffff; font-size: 14px; }
+
+/* 操作できる監視画面 */
+.hmi { --h-bg: #d9dcdf; --h-bar: #c9cdd1; --h-line: #5b646c; --h-pipe: #8b939a; --h-dash: #f3f4f5; --h-eq: #eceeef; --h-liq: #a3adb5; --h-text: #2b333a; --h-pv: #17406b; --h-sv: #2b333a; --h-on: #ffffff; --h-off: #69727a; --h-grid: #bfc4c9; --h-alarm: #cf0f28; --h-btn: #f1f2f3;
+    background: var(--h-bg); color: var(--h-text); border-radius: 6px; overflow: hidden; }
+.hmi[data-theme="color"] { --h-bg: #0a0a0a; --h-bar: #1c1c1c; --h-line: #00d5e6; --h-pipe: #00a844; --h-dash: #c8ffda; --h-eq: #151515; --h-liq: #2477ff; --h-text: #ffe600; --h-pv: #35ff7a; --h-sv: #ff5cf0; --h-on: #ff2b3d; --h-off: #00c853; --h-grid: #333333; --h-alarm: #ff2b3d; --h-btn: #262626; }
+.hmi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; background: var(--h-bar); }
+.hmi-top strong { font-size: 15px; font-weight: 700; }
+.hmi button { font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; min-height: 40px; padding: 8px 14px; color: var(--h-text); background: var(--h-btn); border: 1px solid var(--h-line); border-radius: 3px; cursor: pointer; }
+.hmi button:focus-visible, .hmi-slider:focus-visible { outline: 3px solid var(--h-pv); outline-offset: 2px; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button + button { border-left: 0; }
+.seg button:first-child { border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button[aria-pressed="true"] { background: var(--h-text); color: var(--h-bg); }
+.hmi svg { display: block; width: 100%; height: auto; }
+.hmi svg text { font-family: inherit; fill: var(--h-text); font-size: 14px; }
+.hmi svg .val { font-size: 17px; font-weight: 700; fill: var(--h-pv); }
+.hmi .pipe { fill: none; stroke: var(--h-pipe); stroke-width: 9; }
+.hmi .flow { fill: none; stroke: var(--h-dash); stroke-width: 3; stroke-dasharray: 7 15; }
+.hmi .eq { fill: var(--h-eq); stroke: var(--h-line); stroke-width: 2; }
+.hmi .liq { fill: var(--h-liq); }
+.hmi .sw { fill: var(--h-off); stroke: var(--h-line); stroke-width: 2; }
+.hmi .sw.on { fill: var(--h-on); }
+.hmi .rotor { fill: none; stroke: var(--h-line); stroke-width: 3; }
+.hmi .sig { fill: none; stroke: var(--h-line); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: .25; }
+.hmi .sig.on { opacity: 1; }
+.hmi .tick { stroke: var(--h-line); stroke-width: 2; }
+.hmi .lvbox rect { fill: none; stroke: none; }
+.hmi .lvbox.hi rect { stroke: var(--h-alarm); stroke-width: 3; }
+.hmi[data-theme="color"] .lvbox.hi rect { fill: var(--h-alarm); }
+.hmi[data-theme="color"] .lvbox.hi .val { fill: var(--h-text); }
+.hmi .mark path { fill: var(--h-alarm); }
+.hmi .mark text { fill: #ffffff; font-size: 13px; font-weight: 700; }
+.hmi[data-theme="color"] .mark { visibility: hidden; }
+.hmi-low { padding: 0 14px 14px; }
+.hmi-tl { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.6; }
+.hmi-tl b { color: var(--h-pv); }
+.hmi-tl i { font-style: normal; color: var(--h-sv); }
+.hmi-trend { display: block; width: 100%; height: 76px; }
+.hmi .hmi-msg { margin: 10px 0 0; max-width: none; min-height: 40px; padding: 8px 12px; font-size: 14px; line-height: 1.6; color: var(--h-text); background: var(--h-bar); border-left: 5px solid transparent; }
+.hmi .hmi-msg.is-alarm { font-weight: 700; border-left-color: var(--h-alarm); }
+.hmi-ctl { display: none; margin-top: 12px; gap: 10px 14px; align-items: center; }
+.js .hmi-ctl { display: flex; flex-wrap: wrap; }
+.hmi-ctl label { flex: 1 1 210px; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.hmi-ctl label span { display: flex; justify-content: space-between; }
+.hmi-slider { width: 100%; height: 28px; margin: 0; accent-color: var(--h-pv); cursor: pointer; }
+.hmi-theme { display: none; }
+.js .hmi-theme { display: inline-flex; }
+.hmi-theme button { min-height: 36px; padding: 6px 12px; }
+.hero .hmi-cap { margin-top: 10px; font-size: 13px; max-width: none; color: #b9c8d6; }
 
 /* 各セクション */
 .sec { padding: 88px 0; }
@@ -131,8 +182,14 @@ footer small { margin-left: auto; font-size: 13px; }
     .bar { min-height: 64px; }
     .logo { font-size: 23px; }
     .logo span { font-size: 14px; }
-    .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 52px; padding-bottom: 44px; }
+    .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 44px; padding-bottom: 40px; }
     .hero p { font-size: 16px; }
+    .hmi svg text { font-size: 17px; }
+    .hmi svg .val { font-size: 20px; }
+    .hmi-ctl button { flex: 1 1 auto; }
+    .hmi-ctl .seg { flex: 1 1 100%; }
+    .js .hmi-theme { width: 100%; }
+    .hmi-theme button { flex: 1; }
     .sec { padding: 60px 0; }
     .sec h2 { font-size: 24px; }
     .rows > div { grid-template-columns: 1fr; gap: 8px; }
