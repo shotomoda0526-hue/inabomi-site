@@ -11,6 +11,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/"/>
   </url>
   <url>
+    <loc>https://inabomi.com/centum/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/centum/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/centum/"/>
+  </url>
+  <url>
+    <loc>https://inabomi.com/en/centum/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/centum/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/centum/"/>
+  </url>
+  <url>
     <loc>https://inabomi.com/privacy/</loc>
     <xhtml:link rel="alternate" hreflang="ja" href="https://inabomi.com/privacy/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://inabomi.com/en/privacy/"/>
