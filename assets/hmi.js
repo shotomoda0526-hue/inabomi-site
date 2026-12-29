@@ -7,8 +7,8 @@
     var $ = function (s) { return root.querySelector(s); };
 
     /* 状態：lv=液位% sv=目標% mv=弁の指令% pos=弁の実開度% q=ポンプ流量0〜1 */
-    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, trip: false, hi: false, ack: true, paused: false };
-    var HI = 85, HI_OFF = 83, LL = 5, KP = 2.5, TI = 12;
+    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, hi: false, ll: false, il: false, deny: false, ack: true, paused: false };
+    var HI = 85, HI_OFF = 83, LL = 5, LL_OFF = 7, PERMIT = 12, KP = 2.5, TI = 12;
     var hist = [], histT = 0, drawT = 0;
     var cv = $('.hmi-trend'), cx = cv.getContext('2d'), col = {};
 
@@ -38,8 +38,11 @@
         s.pos += clamp(s.mv - s.pos, -40 * dt, 40 * dt);
         s.q += clamp((s.run ? 1 : 0) - s.q, -1.2 * dt, 1.2 * dt);
         s.lv = clamp(s.lv + (0.08 * s.pos - 4 * s.q) * dt, 0, 100);
-        if (s.lv <= LL && s.run) { s.run = false; s.trip = true; s.ack = false; syncControls(); }
-        if (s.trip && s.lv > 12) s.trip = false;
+        /* 液位低低：警報（5 %で発生、7 %で復帰）と、P-101 のインターロック（5 %で停止、12 %超で起動許可）は別に判定する */
+        var wasLL = s.ll; s.ll = s.ll ? s.lv < LL_OFF : s.lv <= LL;
+        if (s.ll && !wasLL) s.ack = false;
+        if (s.lv <= LL) { s.il = true; if (s.run) { s.run = false; syncControls(); } }
+        if (s.lv > PERMIT) { s.il = false; s.deny = false; }
         var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
         if (s.hi && !was) s.ack = false;
         histT += dt;
@@ -50,7 +53,7 @@
         el.liq.setAttribute('y', 232 - h); el.liq.setAttribute('height', h);
         el.svmark.setAttribute('transform', 'translate(0 ' + (232 - 146 * s.sv / 100) + ')');
         el.svmark.style.opacity = s.auto ? 1 : 0;
-        var al = s.hi || s.trip;
+        var al = s.hi || s.ll;
         el.valve.classList.toggle('on', s.pos > 2);
         el.pump.classList.toggle('on', s.run);
         el.lvbox.classList.toggle('hi', al); el.lvbox.classList.toggle('blink', al && !s.ack);
@@ -61,7 +64,7 @@
         el.qtxt.textContent = (12 * s.q).toFixed(1) + ' m³/h';
         el.pstate.textContent = s.run ? 'RUN' : 'STOP';
         el.mode.textContent = s.auto ? 'AUT' : 'MAN';
-        el.stat.textContent = s.trip ? 'LL' : s.hi ? 'HI' : 'NR';
+        el.stat.textContent = s.ll ? 'LL' : s.hi ? 'HI' : 'NR';
         /* フェイスプレート */
         var y = function (v) { return 148 - 1.4 * v; };
         f.mode.textContent = s.auto ? 'AUT' : 'MAN';
@@ -71,12 +74,13 @@
         f.bar.setAttribute('y', y(s.lv)); f.bar.setAttribute('height', 1.4 * s.lv); f.bar.classList.toggle('al', al);
         f.svt.setAttribute('transform', 'translate(0 ' + y(s.sv) + ')'); f.mvt.setAttribute('transform', 'translate(0 ' + y(s.mv) + ')');
         f.ppv.textContent = s.run ? 'RUN' : 'STOP'; f.fi.textContent = (12 * s.q).toFixed(1);
-        f.pstat.textContent = s.trip ? 'INTLK' : 'NR'; f.pstat.classList.toggle('al', s.trip);
+        f.pstat.textContent = s.il ? 'INTLK' : 'NR'; f.pstat.classList.toggle('al', s.il);
         bAck.disabled = !(al && !s.ack);
         if (!s.auto) { if (document.activeElement !== slider) slider.value = s.mv; }
         sOut.textContent = Math.round(s.auto ? s.sv : s.mv) + ' %';
-        if (s.trip) setMsg(T.mTrip, true);
+        if (s.ll) setMsg(T.mTrip, true);
         else if (s.hi) setMsg(T.mHigh, true);
+        else if (s.deny) setMsg(T.mDeny, false);
         else setMsg(T.mNone, false);
         trend();
     }
@@ -105,7 +109,7 @@
         if (a && !s.auto) { s.sv = clamp(Math.round(s.sv), 20, 95); s.it = s.mv - KP * (s.sv - s.lv); }
         s.auto = a; syncControls(); draw();
     }
-    bStart.addEventListener('click', function () { if (s.lv <= 12) s.trip = true; else { s.run = true; s.trip = false; } syncControls(); draw(); });
+    bStart.addEventListener('click', function () { if (s.lv > PERMIT) s.run = true; else s.deny = true; syncControls(); draw(); });
     bStop.addEventListener('click', function () { s.run = false; syncControls(); draw(); });
     /* 画面の計器・ポンプを選ぶと、そのフェイスプレートを開く */
     function openFp(k) {
@@ -117,9 +121,9 @@
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });
     slider.addEventListener('input', function () { if (s.auto) s.sv = +slider.value; else { s.mv = +slider.value; } sOut.textContent = slider.value + ' %'; });
-    bDemo.addEventListener('click', function () { s.run = true; s.trip = false; s.paused = false; bPause.textContent = T.pause; setAuto(false); s.mv = 100; syncControls(); draw(); });
+    bDemo.addEventListener('click', function () { s.run = true; s.ll = s.il = s.deny = false; s.paused = false; bPause.textContent = T.pause; setAuto(false); s.mv = 100; syncControls(); draw(); });
     bPause.addEventListener('click', function () { s.paused = !s.paused; bPause.textContent = s.paused ? T.resume : T.pause; draw(); });
-    $('.b-reset').addEventListener('click', function () { s.run = true; s.trip = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
+    $('.b-reset').addEventListener('click', function () { s.run = true; s.ll = s.il = s.deny = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
     root.querySelectorAll('.hmi-theme button').forEach(function (b) {
         b.addEventListener('click', function () {
             root.dataset.theme = b.dataset.set;
