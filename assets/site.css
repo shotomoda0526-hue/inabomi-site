@@ -33,8 +33,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 
 /* 冒頭 */
 .hero { background: var(--navy); color: var(--white); }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 56px; align-items: center; padding-top: 56px; padding-bottom: 64px; }
-.hero h1 { font-size: clamp(27px, 3.1vw, 40px); font-weight: 700; line-height: 1.5; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; padding-top: 80px; padding-bottom: 80px; }
+.hero h1 { font-size: clamp(27px, 3.7vw, 45px); font-weight: 700; line-height: 1.5; }
 .hero p { margin-top: 24px; font-size: 17px; color: #d5dfe9; max-width: 34em; }
 .btn { display: inline-block; margin-top: 36px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; padding: 13px 32px; border-radius: 4px; }
 .btn:hover { background: #dce6ef; }
@@ -67,10 +67,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi .eye { fill: none; stroke: var(--h-line); stroke-width: 2; }
 .hmi .frame { fill: none; stroke: var(--h-line); stroke-width: 1; }
 .hmi svg .bub text { font-size: 13px; }
-.hmi .sig { opacity: .25; }
 .hmi .sig path { fill: none; stroke: var(--h-line); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .hmi .sig .tip { fill: var(--h-line); stroke: none; }
-.hmi .sig.on { opacity: 1; }
 .hmi .tick { stroke: var(--h-line); stroke-width: 2; }
 .hmi .lvbox rect { fill: none; stroke: none; }
 .hmi .lvbox.hi rect { stroke: var(--h-alarm); stroke-width: 3; }
@@ -99,7 +97,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-theme { display: none; }
 .js .hmi-theme { display: inline-flex; }
 .hmi-theme button { min-height: 36px; padding: 6px 12px; }
-.hero .hmi-cap { margin-top: 10px; font-size: 13px; max-width: none; color: #b9c8d6; }
+.demo { margin-top: 36px; max-width: 680px; }
+.demo .hmi { margin-top: 16px; border: 1px solid var(--line); scroll-margin-top: 90px; }
+.demo .hmi-cap { margin-top: 10px; font-size: 14px; max-width: none; }
 @media (prefers-reduced-motion: reduce) { .hmi .blink { animation: none; } }
 
 /* 各セクション */
@@ -191,7 +191,7 @@ footer small { margin-left: auto; font-size: 13px; }
     .bar { min-height: 64px; }
     .logo { font-size: 23px; }
     .logo span { font-size: 14px; }
-    .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 44px; padding-bottom: 40px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 52px; padding-bottom: 44px; }
     .hero p { font-size: 16px; }
     .hmi svg text { font-size: 17px; }
     .hmi svg .val { font-size: 20px; }
