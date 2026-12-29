@@ -195,8 +195,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .doc svg.logic circle { fill: var(--navy); stroke: none; }
 .doc svg.logic .gt { fill: #ffffff; stroke: var(--navy); stroke-width: 1.5; }
 .doc svg.logic .on path, .doc svg.logic .on rect, .doc svg.logic .on .gt { stroke: #1f6fb5; stroke-width: 2.8; }
-.doc svg.logic .on .nt { stroke-width: 1.8; }
-.doc svg.logic .on > rect:not(.nt):not(.gt) { fill: #cfe2f3; }
+.doc svg.logic .gn { font-size: 12.5px; font-weight: 700; fill: var(--navy); }
+.doc svg.logic .sep { stroke: var(--line); stroke-width: 1; stroke-dasharray: 5 4; }
+.doc svg.logic .on > rect { fill: #cfe2f3; }
 .doc svg.logic .on circle:not(.gt) { fill: #1f6fb5; }
 .doc svg.flow { max-width: 430px; }
 .doc svg g.go { cursor: pointer; outline: none; }
