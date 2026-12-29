@@ -144,6 +144,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 
 /* 解析資料の例 */
 .docs { margin-top: 44px; }
+.sim { display: none; margin-top: 14px; padding: 12px 14px; background: var(--pale); }
+.js .sim { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+.sim-g { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.sim-s { display: inline-flex; }
+.sim button { font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; min-height: 40px; padding: 6px 13px; color: var(--navy); background: #ffffff; border: 1px solid var(--navy); cursor: pointer; }
+.sim button + button { border-left: 0; }
+.sim button[aria-pressed="true"] { color: #ffffff; background: var(--navy); }
+.sim button:active { background: #cfe2f3; color: var(--navy); }
+.sim button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sim .sim-o { display: flex; gap: 20px; margin: 0; font-size: 14px; color: var(--ink); }
+.docs .seq td.on { background: #dfe7ee; }
+.docs .seq .hit { background: #cfe2f3; box-shadow: inset 2px 0 var(--blue), inset -2px 0 var(--blue); }
+.docs .seq td.hit.on { background: #cfe2f3; }
+.doc svg g.hit rect, .doc svg g.hit path { fill: #cfe2f3; stroke: var(--blue); stroke-width: 3; }
 .doc-tabs { display: none; margin: 14px 0 0; }
 .js .doc-tabs { display: flex; }
 .doc-tabs button { flex: 0 1 auto; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 8px 18px; color: var(--navy); background: #ffffff; border: 1px solid var(--navy); cursor: pointer; }
