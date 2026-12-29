@@ -125,7 +125,20 @@
     }
     /* 起動・停止の要求。成立したルールは、読み取れるよう3秒間表示する */
     var held = null, timer = 0;
-    function release() { held = null; clearTimeout(timer); }
+    function release() { held = null; walk = null; clearTimeout(timer); }
+    /* フローチャートの「開始」：起動操作として、判定を上から順にたどり、最後に実行する */
+    var walk = null;
+    function startRule() { return s.ll ? 1 : s.lv > PERMIT ? 2 : 4; }
+    function run() {
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { request(true); return; }
+        release(); walk = { rule: startRule(), i: 0 }; showSeq(); timer = setTimeout(next, 450);
+    }
+    function next() {
+        if (!walk) return;
+        var r = startRule(), p = PATH[r];
+        if (r !== walk.rule || walk.i + 1 >= p.length) { request(true); return; }
+        walk.i++; showSeq(); timer = setTimeout(next, 450);
+    }
     function request(on) {
         var permit = s.lv > PERMIT;
         release(); held = { sp: !on, st: on, ll: s.ll, permit: permit, rule: s.ll ? 1 : !on ? 3 : permit ? 2 : 4 };
@@ -145,18 +158,22 @@
         if (!docs) return;
         /* 要求したときと条件が変わったら、前に成立したルールは表示しない */
         if (held && (held.ll !== s.ll || held.permit !== s.lv > PERMIT)) release();
-        var rule = s.ll ? 1 : held ? held.rule : 0;
+        var rule = walk ? 0 : s.ll ? 1 : held ? held.rule : 0;
         var c = [s.ll, s.lv > PERMIT, !!held && held.st, !!held && held.sp];
         docs.querySelectorAll('.seq tr').forEach(function (tr) {
             Array.prototype.forEach.call(tr.cells, function (d, k) { if (tr.cells.length > 1) d.classList.toggle('hit', rule > 0 && k === rule + 1); });
         });
         docs.querySelectorAll('.seq tbody:nth-of-type(1) tr:not(.grp)').forEach(function (tr, k) { tr.cells[1].classList.toggle('on', c[k]); });
-        docs.querySelectorAll('[data-n]').forEach(function (g) { g.classList.toggle('hit', rule > 0 && PATH[rule].indexOf(g.dataset.n) >= 0); });
+        docs.querySelectorAll('[data-n]').forEach(function (g) { var i = walk ? PATH[walk.rule].slice(0, walk.i).indexOf(g.dataset.n) : rule > 0 ? PATH[rule].indexOf(g.dataset.n) : -1; g.classList.toggle('hit', i >= 0); });
+        docs.querySelector('[data-go]').classList.toggle('hit', !!walk || (!!held && held.st));
         docs.querySelector('[data-o="run"]').textContent = s.run ? 'RUN' : 'STOP';
         docs.querySelector('[data-o="rule"]').textContent = rule ? '0' + rule : docs.dataset.none;
         docs.querySelectorAll('[data-lv]').forEach(function (b) { b.setAttribute('aria-pressed', String(s.sim ? +b.dataset.lv === s.lv : +b.dataset.lv === 60 && Math.abs(s.lv - 60) < 1)); });
     }
     if (docs) {
+        var go = docs.querySelector('[data-go]');
+        go.addEventListener('click', run);
+        go.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } });
         docs.querySelectorAll('[data-pb]').forEach(function (b) { b.addEventListener('click', function () { request(b.dataset.pb === '1'); }); });
         docs.querySelectorAll('[data-lv]').forEach(function (b) {
             b.addEventListener('click', function () {

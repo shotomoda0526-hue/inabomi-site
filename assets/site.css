@@ -184,12 +184,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .pad-s { overflow-x: auto; }
 .doc svg.pad { min-width: 640px; max-width: 720px; }
 .doc svg.flow { max-width: 430px; }
+.doc svg g.go { cursor: pointer; outline: none; }
+.doc svg g.go rect { fill: var(--navy); stroke: var(--navy); }
+.doc svg g.go text { fill: #ffffff; font-weight: 700; }
+.doc svg g.go:hover rect, .doc svg g.go.hit rect { fill: var(--blue); stroke: var(--blue); }
+.doc svg g.go:focus-visible rect { stroke: #f0a500; stroke-width: 4; }
 .doc svg path, .doc svg rect { fill: none; stroke: var(--navy); stroke-width: 1.5; }
 .doc svg rect { fill: #ffffff; }
 .doc svg .s { fill: var(--pale); }
 .doc svg .ah { fill: var(--navy); stroke: none; }
 .doc svg text { font-family: inherit; font-size: 15px; fill: var(--ink); }
 .doc svg .lb { font-size: 13px; fill: var(--text); }
+.doc svg .tg { font-size: 12px; fill: var(--text); }
 
 /* 各セクション */
 .sec { padding: 88px 0; }
