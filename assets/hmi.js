@@ -50,11 +50,12 @@
         s.pos += clamp(s.mv - s.pos, -40 * dt, 40 * dt);
         s.q += clamp((s.run ? 1 : 0) - s.q, -1.2 * dt, 1.2 * dt);
         if (!s.sim) s.lv = clamp(s.lv + (0.08 * s.pos - 4 * s.q) * dt, 0, 100);
-        /* 液位低低：警報（5 %で発生、7 %で復帰）と、P-101 のインターロック（5 %で停止、12 %超で起動許可）は別に判定する */
+        /* 液位低低：警報は 5 %で発生、7 %で復帰。P-101 は LL 警報の発生中に停止し、起動許可は 12 %超で判定する */
         var wasLL = s.ll; s.ll = s.ll ? s.lv < LL_OFF : s.lv <= LL;
         if (s.ll && !wasLL) s.ack = false;
-        if (s.lv <= LL) { s.il = true; if (s.run) { s.run = false; syncControls(); } }
-        if (s.lv > PERMIT) { s.il = false; s.deny = false; }
+        s.il = s.ll;
+        if (s.ll && s.run) { s.run = false; syncControls(); }
+        if (s.lv > PERMIT) s.deny = false;
         var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
         if (s.hi && !was) s.ack = false;
         histT += dt;
@@ -124,13 +125,14 @@
     }
     /* 起動・停止の要求。成立したルールは、読み取れるよう3秒間表示する */
     var held = null, timer = 0;
+    function release() { held = null; clearTimeout(timer); }
     function request(on) {
         var permit = s.lv > PERMIT;
-        held = { sp: !on, st: on, rule: s.ll ? 1 : !on ? 3 : permit ? 2 : 4 };
-        if (!on) s.run = false;
+        release(); held = { sp: !on, st: on, ll: s.ll, permit: permit, rule: s.ll ? 1 : !on ? 3 : permit ? 2 : 4 };
+        if (!on) s.run = s.deny = false;
         else if (permit) s.run = true;
-        else s.deny = true;
-        clearTimeout(timer); timer = setTimeout(function () { held = null; showSeq(); }, 3000);
+        else if (!s.ll) s.deny = true;
+        timer = setTimeout(function () { held = null; showSeq(); }, 3000);
         syncControls(); draw();
     }
     bStart.addEventListener('click', function () { request(true); });
@@ -141,6 +143,8 @@
     var PATH = { 1: ['ll', 'r1'], 2: ['ll', 'sp', 'st', 'ok', 'r2'], 3: ['ll', 'sp', 'r3'], 4: ['ll', 'sp', 'st', 'ok', 'r4'] };
     function showSeq() {
         if (!docs) return;
+        /* 要求したときと条件が変わったら、前に成立したルールは表示しない */
+        if (held && (held.ll !== s.ll || held.permit !== s.lv > PERMIT)) release();
         var rule = s.ll ? 1 : held ? held.rule : 0;
         var c = [s.ll, s.lv > PERMIT, !!held && held.st, !!held && held.sp];
         docs.querySelectorAll('.seq tr').forEach(function (tr) {
@@ -156,7 +160,7 @@
         docs.querySelectorAll('[data-pb]').forEach(function (b) { b.addEventListener('click', function () { request(b.dataset.pb === '1'); }); });
         docs.querySelectorAll('[data-lv]').forEach(function (b) {
             b.addEventListener('click', function () {
-                s.lv = +b.dataset.lv; s.paused = false; bPause.textContent = T.pause;
+                release(); s.deny = false; s.lv = +b.dataset.lv; s.paused = false; bPause.textContent = T.pause;
                 if (s.lv === 60) { s.sv = 60; s.auto = true; s.mv = s.pos = s.it = s.run ? 50 : 0; s.sim = false; } else s.sim = true;
                 step(0); syncControls(); draw();
             });
@@ -172,9 +176,10 @@
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });
     slider.addEventListener('input', function () { s.sim = false; if (s.auto) s.sv = +slider.value; else { s.mv = +slider.value; } sOut.textContent = slider.value + ' %'; });
-    bDemo.addEventListener('click', function () { s.run = true; s.ll = s.il = s.deny = false; s.paused = false; bPause.textContent = T.pause; setAuto(false); s.mv = 100; syncControls(); draw(); });
+    bDemo.addEventListener('click', function () { reset(); setAuto(false); s.mv = 100; syncControls(); draw(); });
     bPause.addEventListener('click', function () { s.paused = !s.paused; bPause.textContent = s.paused ? T.resume : T.pause; draw(); });
-    $('.b-reset').addEventListener('click', function () { s.run = true; s.ll = s.il = s.deny = s.sim = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
+    function reset() { release(); s.run = true; s.ll = s.il = s.deny = s.sim = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); }
+    $('.b-reset').addEventListener('click', reset);
     root.querySelectorAll('.hmi-theme button').forEach(function (b) {
         b.addEventListener('click', function () {
             root.dataset.theme = b.dataset.set;
