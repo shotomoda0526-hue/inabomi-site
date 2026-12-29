@@ -14,8 +14,11 @@
 
     var el = {};
     ['liq', 'svmark', 'valve', 'pump', 'lvbox', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'mode', 'stat'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
-    var bPump = $('.b-pump'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
+    var bStart = $('.b-start'), bStop = $('.b-stop'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
     var slider = $('.hmi-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg');
+
+    var f = {};
+    root.querySelectorAll('[data-f]').forEach(function (e) { f[e.dataset.f] = e; });
 
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
     function setMsg(t, alarm) {
@@ -59,6 +62,16 @@
         el.pstate.textContent = s.run ? 'RUN' : 'STOP';
         el.mode.textContent = s.auto ? 'AUT' : 'MAN';
         el.stat.textContent = s.trip ? 'LL' : s.hi ? 'HI' : 'NR';
+        /* フェイスプレート */
+        var y = function (v) { return 148 - 1.4 * v; };
+        f.mode.textContent = s.auto ? 'AUT' : 'MAN';
+        f.stat.textContent = el.stat.textContent; f.stat.classList.toggle('al', al);
+        f.pv.textContent = s.lv.toFixed(1); f.sv.textContent = s.sv.toFixed(1); f.mv.textContent = s.mv.toFixed(1);
+        f.pvrow.classList.toggle('al', al); f.pvrow.classList.toggle('unack', al && !s.ack);
+        f.bar.setAttribute('y', y(s.lv)); f.bar.setAttribute('height', 1.4 * s.lv); f.bar.classList.toggle('al', al);
+        f.svt.setAttribute('transform', 'translate(0 ' + y(s.sv) + ')'); f.mvt.setAttribute('transform', 'translate(0 ' + y(s.mv) + ')');
+        f.ppv.textContent = s.run ? 'RUN' : 'STOP'; f.fi.textContent = (12 * s.q).toFixed(1);
+        f.pstat.textContent = s.trip ? 'INTLK' : 'NR'; f.pstat.classList.toggle('al', s.trip);
         bAck.disabled = !(al && !s.ack);
         if (!s.auto) { if (document.activeElement !== slider) slider.value = s.mv; }
         sOut.textContent = Math.round(s.auto ? s.sv : s.mv) + ' %';
@@ -82,7 +95,7 @@
         hist.forEach(function (p, i) { if (i) cx.lineTo(x(i), y(p[0])); else cx.moveTo(x(i), y(p[0])); }); cx.stroke();
     }
     function syncControls() {
-        bPump.textContent = s.run ? T.pStop : T.pStart;
+        bStart.setAttribute('aria-pressed', String(s.run)); bStop.setAttribute('aria-pressed', String(!s.run));
         bAuto.setAttribute('aria-pressed', String(s.auto)); bMan.setAttribute('aria-pressed', String(!s.auto));
         slider.min = s.auto ? 20 : 0; slider.max = s.auto ? 95 : 100;
         slider.value = s.auto ? s.sv : s.mv;
@@ -92,7 +105,14 @@
         if (a && !s.auto) { s.sv = clamp(Math.round(s.sv), 20, 95); s.it = s.mv - KP * (s.sv - s.lv); }
         s.auto = a; syncControls(); draw();
     }
-    bPump.addEventListener('click', function () { if (!s.run && s.lv <= 12) { s.trip = true; } else { s.run = !s.run; s.trip = false; } syncControls(); draw(); });
+    bStart.addEventListener('click', function () { if (s.lv <= 12) s.trip = true; else { s.run = true; s.trip = false; } syncControls(); draw(); });
+    bStop.addEventListener('click', function () { s.run = false; syncControls(); draw(); });
+    /* 画面の計器・ポンプを選ぶと、そのフェイスプレートを開く */
+    function openFp(k) {
+        root.querySelectorAll('.fp').forEach(function (p) { p.hidden = p.dataset.fp !== k; });
+        root.querySelectorAll('.fp-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.open === k)); });
+    }
+    root.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openFp(b.dataset.open); }); });
     bAck.addEventListener('click', function () { s.ack = true; draw(); });
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });

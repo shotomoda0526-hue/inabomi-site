@@ -45,7 +45,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 /* 操作できる監視画面 */
 .hmi { --h-bg: #d9dcdf; --h-bar: #c9cdd1; --h-line: #5b646c; --h-pipe: #8b939a; --h-eq: #eceeef; --h-liq: #a3adb5; --h-text: #2b333a; --h-pv: #1f2b36; --h-sv: #2b333a; --h-on: #ffffff; --h-off: #69727a; --h-grid: #bfc4c9; --h-alarm: #cf0f28; --h-btn: #f1f2f3;
     background: var(--h-bg); color: var(--h-text); border-radius: 6px; overflow: hidden; }
-.hmi[data-theme="color"] { --h-bg: #0a0a0a; --h-bar: #1c1c1c; --h-line: #00d5e6; --h-pipe: #8d989f; --h-eq: #151515; --h-liq: #2477ff; --h-text: #ffe600; --h-pv: #35ff7a; --h-sv: #ff5cf0; --h-on: #ff2b3d; --h-off: #00c853; --h-grid: #333333; --h-alarm: #ff2b3d; --h-btn: #262626; }
+.hmi[data-theme="color"] { --h-bg: #0a0a0a; --h-bar: #1c1c1c; --h-line: #00d5e6; --h-pipe: #8d989f; --h-eq: #151515; --h-liq: #2477ff; --h-text: #ffe600; --h-pv: #35ff7a; --h-pvb: #35ff7a; --h-sv: #ff5cf0; --h-on: #ff2b3d; --h-off: #00c853; --h-grid: #333333; --h-alarm: #ff2b3d; --h-btn: #262626; }
 .hmi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; background: var(--h-bar); }
 .hmi-top strong { font-size: 15px; font-weight: 700; }
 .hmi button { font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; min-height: 40px; padding: 8px 14px; color: var(--h-text); background: var(--h-btn); border: 1px solid var(--h-line); border-radius: 3px; cursor: pointer; }
@@ -66,7 +66,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi .sw.on { fill: var(--h-on); }
 .hmi .eye { fill: none; stroke: var(--h-line); stroke-width: 2; }
 .hmi .frame { fill: none; stroke: var(--h-line); stroke-width: 1; }
-.hmi svg .bub text { font-size: 13px; }
+.hmi svg.gr .bub text { font-size: 13px; }
 .hmi .sig path { fill: none; stroke: var(--h-line); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .hmi .sig .tip { fill: var(--h-line); stroke: none; }
 .hmi .tick { stroke: var(--h-line); stroke-width: 2; }
@@ -82,6 +82,44 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi[data-theme="gray"] svg .liq.al.unack { animation-name: hmi-redliq; }
 @keyframes hmi-redliq { 50% { fill: var(--h-liq); } }
 .hmi button:disabled { opacity: .45; cursor: default; }
+.hmi-main { display: grid; grid-template-columns: minmax(0, 1fr) 186px; align-items: center; gap: 0 6px; padding: 8px 10px 8px 0; }
+.hmi .hit rect { fill: transparent; stroke: none; cursor: pointer; }
+.hmi .hit:hover rect { stroke: var(--h-sv); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fps { min-height: 512px; }
+.fp-tabs { display: none; width: 100%; margin-bottom: 6px; }
+.js .fp-tabs { display: flex; }
+.fp-tabs button { flex: 1; min-height: 36px; padding: 6px 4px; font-size: 13px; }
+.fp { border: 1px solid var(--h-line); background: var(--h-bar); padding: 8px; }
+.fp[hidden] { display: none; }
+.fp-h { line-height: 1.35; }
+.fp-h b { display: block; font-size: 16px; }
+.fp-h span { font-size: 13px; }
+.fp-s { display: flex; gap: 18px; margin: 6px 0; padding: 3px 8px; font-size: 14px; font-weight: 700; line-height: 1.5; background: var(--h-eq); }
+.fp-v { margin: 0; }
+.fp-v > div { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3px; padding: 2px 8px; border: 0; line-height: 1.5; background: var(--h-eq); }
+.hmi .fp-v dt { margin: 0; padding: 0; font-size: 13px; font-weight: 700; color: var(--h-text); }
+.fp-v dt i { font-style: normal; font-weight: 400; }
+.hmi .fp-v dd { margin: 0; padding: 0; font-size: 16px; font-weight: 700; color: var(--h-pv); }
+.hmi .fp-v .al dd, .hmi .fp-s .al { color: var(--h-alarm); }
+.hmi .fp-v .al.unack dd { animation: hmi-redt 1s steps(1) infinite; }
+@keyframes hmi-redt { 50% { color: var(--h-text); } }
+.hmi svg.bar { width: 100%; max-width: 160px; margin: 6px auto 4px; }
+.hmi svg.bar text { font-size: 13px; text-anchor: middle; }
+.bar .slot { fill: var(--h-bg); stroke: var(--h-line); }
+.bar .pvb { fill: var(--h-pvb, var(--h-off)); }
+.bar .pvb.al { fill: var(--h-alarm); }
+.bar .lim { stroke: var(--h-alarm); stroke-width: 2; }
+.hmi[data-theme="gray"] .bar .lim { stroke: var(--h-line); }
+.bar .svt { fill: var(--h-sv); }
+.bar .mvt { fill: var(--h-text); }
+.hmi[data-theme="gray"] .bar .mvt { fill: var(--h-btn); stroke: var(--h-text); stroke-width: 1.5; }
+.fp-c { display: none; }
+.js .fp-c { display: block; }
+.fp-c .seg { display: flex; margin: 4px 0 8px; }
+.fp-c .seg button { flex: 1; padding: 8px 4px; }
+.fp-c label { display: block; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.fp-c label span { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.fp-p .fp-c { margin-top: 10px; }
 .hmi-low { padding: 0 14px 14px; }
 .hmi .b-demo { background: var(--h-text); color: var(--h-bg); }
 .hmi-tl { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.6; }
@@ -98,9 +136,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-theme { display: none; }
 .js .hmi-theme { display: inline-flex; }
 .hmi-theme button { min-height: 36px; padding: 6px 12px; }
-.demo { margin-top: 36px; max-width: 680px; }
+.demo { margin-top: 36px; }
 .demo .hmi { margin-top: 16px; border: 1px solid var(--line); scroll-margin-top: 90px; }
-@media (prefers-reduced-motion: reduce) { .hmi .blink, .hmi[data-theme="gray"] svg .al.unack { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hmi .blink, .hmi[data-theme="gray"] svg .al.unack, .hmi .fp-v .al.unack dd { animation: none; } }
 
 /* 各セクション */
 .sec { padding: 88px 0; }
@@ -193,8 +231,14 @@ footer small { margin-left: auto; font-size: 13px; }
     .logo span { font-size: 14px; }
     .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 52px; padding-bottom: 44px; }
     .hero p { font-size: 16px; }
-    .hmi svg text { font-size: 17px; }
-    .hmi svg .val { font-size: 20px; }
+    .hmi-main { grid-template-columns: minmax(0, 1fr); padding: 4px 0 10px; }
+    .fps { min-height: 0; padding: 0 14px; }
+    .fp { display: grid; grid-template-columns: minmax(0, 1fr) 132px; column-gap: 12px; }
+    .fp > * { grid-column: 1; }
+    .fp svg.bar { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+    .fp .fp-c, .fp-p > * { grid-column: 1 / -1; }
+    .hmi svg.gr text { font-size: 17px; }
+    .hmi svg.gr .val { font-size: 20px; }
     .hmi-ctl button { flex: 1 1 auto; }
     .hmi-ctl .seg { flex: 1 1 100%; }
     .js .hmi-theme { width: 100%; }
