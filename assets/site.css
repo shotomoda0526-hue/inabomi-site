@@ -38,8 +38,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hero p { margin-top: 24px; font-size: 17px; color: #d5dfe9; max-width: 34em; }
 .btn { display: inline-block; margin-top: 36px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; padding: 13px 32px; border-radius: 4px; }
 .btn:hover { background: #dce6ef; }
-.phead .wrap { grid-template-columns: 1fr; padding-top: 64px; padding-bottom: 64px; }
-.phead p { max-width: 44em; }
+.phead { border-bottom: 1px solid var(--line); }
+.phead .wrap { padding-top: 28px; padding-bottom: 44px; }
+.phead h1 { margin-top: 26px; font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.5; color: var(--navy); }
+.phead p { margin-top: 12px; max-width: 46em; }
+.crumb ol { display: flex; flex-wrap: wrap; gap: 4px 0; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.crumb li + li::before { content: "＞"; margin: 0 8px; color: #7b8894; }
 .case-l { margin-top: 0; padding-left: 1.3em; }
 .case-l li + li { margin-top: 8px; }
 .hero .btn:focus-visible { outline-color: var(--white); }
