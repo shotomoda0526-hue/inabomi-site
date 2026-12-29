@@ -13,7 +13,7 @@
     var cv = $('.hmi-trend'), cx = cv.getContext('2d'), col = {};
 
     var el = {};
-    ['liq', 'svmark', 'valve', 'pump', 'lvbox', 'mark', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'mode', 'stat'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
+    ['liq', 'svmark', 'valve', 'pump', 'lvbox', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'mode', 'stat'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
     var bPump = $('.b-pump'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
     var slider = $('.hmi-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg');
 
@@ -51,7 +51,7 @@
         el.valve.classList.toggle('on', s.pos > 2);
         el.pump.classList.toggle('on', s.run);
         el.lvbox.classList.toggle('hi', al); el.lvbox.classList.toggle('blink', al && !s.ack);
-        el.mark.style.display = al ? '' : 'none'; el.mark.classList.toggle('blink', al && !s.ack);
+        [el.liq, el.lvtxt].forEach(function (x) { x.classList.toggle('al', al); x.classList.toggle('unack', al && !s.ack); });
         el.lvtxt.textContent = s.lv.toFixed(1) + ' %';
         el.svtxt.textContent = s.sv.toFixed(1) + ' %';
         el.mvtxt.textContent = s.mv.toFixed(1) + ' %';

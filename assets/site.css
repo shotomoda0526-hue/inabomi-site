@@ -76,10 +76,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi[data-theme="color"] .lvbox.hi ~ [data-k="lvtxt"], .hmi[data-theme="color"] .lvbox.hi + text { fill: #ffffff; }
 .hmi .blink { animation: hmi-blink 1s steps(1) infinite; }
 @keyframes hmi-blink { 50% { opacity: 0; } }
+.hmi[data-theme="gray"] svg .al { fill: var(--h-alarm); }
+.hmi[data-theme="gray"] svg .al.unack { animation: hmi-red 1s steps(1) infinite; }
+@keyframes hmi-red { 50% { fill: var(--h-text); } }
+.hmi[data-theme="gray"] svg .liq.al.unack { animation-name: hmi-redliq; }
+@keyframes hmi-redliq { 50% { fill: var(--h-liq); } }
 .hmi button:disabled { opacity: .45; cursor: default; }
-.hmi .mark path { fill: var(--h-alarm); }
-.hmi .mark text { fill: #ffffff; font-size: 13px; font-weight: 700; }
-.hmi[data-theme="color"] .mark { visibility: hidden; }
 .hmi-low { padding: 0 14px 14px; }
 .hmi .b-demo { background: var(--h-text); color: var(--h-bg); }
 .hmi-tl { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.6; }
@@ -98,7 +100,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-theme button { min-height: 36px; padding: 6px 12px; }
 .demo { margin-top: 36px; max-width: 680px; }
 .demo .hmi { margin-top: 16px; border: 1px solid var(--line); scroll-margin-top: 90px; }
-@media (prefers-reduced-motion: reduce) { .hmi .blink { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hmi .blink, .hmi[data-theme="gray"] svg .al.unack { animation: none; } }
 
 /* 各セクション */
 .sec { padding: 88px 0; }
