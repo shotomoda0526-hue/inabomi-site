@@ -43,7 +43,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .loop text { font-family: inherit; fill: #ffffff; font-size: 14px; }
 
 /* 操作できる監視画面 */
-.hmi { --h-bg: #d9dcdf; --h-bar: #c9cdd1; --h-line: #5b646c; --h-pipe: #8b939a; --h-eq: #eceeef; --h-liq: #a3adb5; --h-text: #2b333a; --h-pv: #17406b; --h-sv: #2b333a; --h-on: #ffffff; --h-off: #69727a; --h-grid: #bfc4c9; --h-alarm: #cf0f28; --h-btn: #f1f2f3;
+.hmi { --h-bg: #d9dcdf; --h-bar: #c9cdd1; --h-line: #5b646c; --h-pipe: #8b939a; --h-eq: #eceeef; --h-liq: #a3adb5; --h-text: #2b333a; --h-pv: #1f2b36; --h-sv: #2b333a; --h-on: #ffffff; --h-off: #69727a; --h-grid: #bfc4c9; --h-alarm: #cf0f28; --h-btn: #f1f2f3;
     background: var(--h-bg); color: var(--h-text); border-radius: 6px; overflow: hidden; }
 .hmi[data-theme="color"] { --h-bg: #0a0a0a; --h-bar: #1c1c1c; --h-line: #00d5e6; --h-pipe: #8d989f; --h-eq: #151515; --h-liq: #2477ff; --h-text: #ffe600; --h-pv: #35ff7a; --h-sv: #ff5cf0; --h-on: #ff2b3d; --h-off: #00c853; --h-grid: #333333; --h-alarm: #ff2b3d; --h-btn: #262626; }
 .hmi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; background: var(--h-bar); }
@@ -59,13 +59,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi svg { display: block; width: 100%; height: auto; }
 .hmi svg text { font-family: inherit; fill: var(--h-text); font-size: 14px; }
 .hmi svg .val { font-size: 17px; font-weight: 700; fill: var(--h-pv); }
-.hmi .pipe { fill: none; stroke: var(--h-pipe); stroke-width: 9; }
+.hmi .pipe { fill: none; stroke: var(--h-pipe); stroke-width: 4; }
 .hmi .eq { fill: var(--h-eq); stroke: var(--h-line); stroke-width: 2; }
 .hmi .liq { fill: var(--h-liq); }
 .hmi .sw { fill: var(--h-off); stroke: var(--h-line); stroke-width: 2; }
 .hmi .sw.on { fill: var(--h-on); }
-.hmi .rotor { fill: none; stroke: var(--h-line); stroke-width: 3; }
-.hmi .sig { fill: none; stroke: var(--h-line); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: .25; }
+.hmi .eye { fill: none; stroke: var(--h-line); stroke-width: 2; }
+.hmi .frame { fill: none; stroke: var(--h-line); stroke-width: 1; }
+.hmi svg .bub text { font-size: 13px; }
+.hmi .sig { opacity: .25; }
+.hmi .sig path { fill: none; stroke: var(--h-line); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.hmi .sig .tip { fill: var(--h-line); stroke: none; }
 .hmi .sig.on { opacity: 1; }
 .hmi .tick { stroke: var(--h-line); stroke-width: 2; }
 .hmi .lvbox rect { fill: none; stroke: none; }
@@ -79,6 +83,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi .mark text { fill: #ffffff; font-size: 13px; font-weight: 700; }
 .hmi[data-theme="color"] .mark { visibility: hidden; }
 .hmi-low { padding: 0 14px 14px; }
+.hmi .hmi-hint { margin: 4px 0 0; padding: 0 14px 10px; max-width: none; font-size: 14px; line-height: 1.6; min-height: 32px; color: var(--h-text); }
+.hmi .b-demo { background: var(--h-text); color: var(--h-bg); }
 .hmi-tl { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.6; }
 .hmi-tl b { color: var(--h-pv); }
 .hmi-tl i { font-style: normal; color: var(--h-sv); }
@@ -192,7 +198,8 @@ footer small { margin-left: auto; font-size: 13px; }
     .hmi-ctl button { flex: 1 1 auto; }
     .hmi-ctl .seg { flex: 1 1 100%; }
     .js .hmi-theme { width: 100%; }
-    .hmi-theme button { flex: 1; }
+    .hmi-theme button { flex: 1; padding: 6px 4px; font-size: 13px; }
+    .hmi .hmi-hint { min-height: 55px; }
     .sec { padding: 60px 0; }
     .sec h2 { font-size: 24px; }
     .rows > div { grid-template-columns: 1fr; gap: 8px; }

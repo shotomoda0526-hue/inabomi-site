@@ -7,7 +7,7 @@
     var $ = function (s) { return root.querySelector(s); };
 
     /* 状態：lv=液位% sv=目標% mv=弁の指令% pos=弁の実開度% q=ポンプ流量0〜1 */
-    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, trip: false, hi: false, ack: true, paused: false };
+    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, trip: false, hi: false, ack: true, demo: false, paused: false };
     var HI = 85, HI_OFF = 83, LL = 5, KP = 2.5, TI = 12;
     var hist = [], histT = 0, drawT = 0;
     var cv = $('.hmi-trend'), cx = cv.getContext('2d'), col = {};
@@ -15,7 +15,7 @@
     var el = {};
     ['liq', 'svmark', 'valve', 'pump', 'sig', 'lvbox', 'mark', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'mode', 'stat'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
     var bPump = $('.b-pump'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
-    var slider = $('.hmi-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg');
+    var slider = $('.hmi-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg'), hint = $('.hmi-hint');
 
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
     function setMsg(t, alarm) {
@@ -24,7 +24,7 @@
     }
     function readColors() {
         var c = getComputedStyle(root);
-        ['pv', 'sv', 'grid', 'alarm', 'text'].forEach(function (k) { col[k] = c.getPropertyValue('--h-' + k).trim(); });
+        ['pv', 'sv', 'grid', 'alarm', 'text', 'line'].forEach(function (k) { col[k] = c.getPropertyValue('--h-' + k).trim(); });
     }
     function step(dt) {
         if (s.auto) {
@@ -37,6 +37,7 @@
         s.lv = clamp(s.lv + (0.08 * s.pos - 4 * s.q) * dt, 0, 100);
         if (s.lv <= LL && s.run) { s.run = false; s.trip = true; s.ack = false; syncControls(); }
         if (s.trip && s.lv > 12) s.trip = false;
+        if (s.lv >= HI) s.demo = false;
         var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
         if (s.hi && !was) s.ack = false;
         histT += dt;
@@ -60,13 +61,15 @@
         el.pstate.textContent = s.run ? 'RUN' : 'STOP';
         el.mode.textContent = s.auto ? 'AUT' : 'MAN';
         el.stat.textContent = s.trip ? 'LL' : s.hi ? 'HI' : 'NR';
+        var h = T[(root.dataset.theme === 'gray' ? 'hG' : 'hC') + (al ? 'a' : 'n')];
+        if (hint.textContent !== h) hint.textContent = h;
         bAck.disabled = !(al && !s.ack);
         if (!s.auto) { if (document.activeElement !== slider) slider.value = s.mv; }
         sOut.textContent = Math.round(s.auto ? s.sv : s.mv) + ' %';
         if (s.trip) setMsg(T.mTrip, true);
         else if (s.hi) setMsg(T.mHigh, true);
         else if (!s.run) setMsg(s.auto ? T.mStopAuto : T.mStop, false);
-        else if (!s.auto) setMsg(T.mMan, false);
+        else if (!s.auto) setMsg(s.demo ? T.mDemo : T.mMan, false);
         else setMsg(Math.abs(s.sv - s.lv) > 2 ? T.mMove : T.mAuto, false);
         trend();
     }
@@ -78,7 +81,7 @@
         var y = function (v) { return h - 3 - (h - 6) * v / 100; }, x = function (i) { return w - (hist.length - 1 - i) * w / 239; };
         cx.lineWidth = 1; cx.strokeStyle = col.grid;
         [0, 50, 100].forEach(function (v) { cx.beginPath(); cx.moveTo(0, y(v)); cx.lineTo(w, y(v)); cx.stroke(); });
-        cx.strokeStyle = col.alarm; cx.globalAlpha = 0.55; cx.setLineDash([3, 5]); cx.beginPath(); cx.moveTo(0, y(HI)); cx.lineTo(w, y(HI)); cx.stroke(); cx.globalAlpha = 1; cx.setLineDash([]);
+        cx.strokeStyle = s.hi ? col.alarm : col.line; cx.globalAlpha = 0.8; cx.setLineDash([3, 5]); cx.beginPath(); cx.moveTo(0, y(HI)); cx.lineTo(w, y(HI)); cx.stroke(); cx.globalAlpha = 1; cx.setLineDash([]);
         cx.strokeStyle = col.sv; cx.lineWidth = 1.5; cx.beginPath();
         hist.forEach(function (p, i) { if (p[2]) { if (i && hist[i - 1][2]) cx.lineTo(x(i), y(p[1])); else cx.moveTo(x(i), y(p[1])); } }); cx.stroke();
         cx.strokeStyle = col.pv; cx.lineWidth = 2.5; cx.lineJoin = 'round'; cx.beginPath();
@@ -93,16 +96,16 @@
     }
     function setAuto(a) {
         if (a && !s.auto) { s.sv = clamp(Math.round(s.sv), 20, 95); s.it = s.mv - KP * (s.sv - s.lv); }
-        s.auto = a; syncControls(); draw();
+        s.auto = a; s.demo = false; syncControls(); draw();
     }
     bPump.addEventListener('click', function () { if (!s.run && s.lv <= 12) { s.trip = true; } else { s.run = !s.run; s.trip = false; } syncControls(); draw(); });
     bAck.addEventListener('click', function () { s.ack = true; draw(); });
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });
-    slider.addEventListener('input', function () { if (s.auto) s.sv = +slider.value; else s.mv = +slider.value; sOut.textContent = slider.value + ' %'; });
-    bDemo.addEventListener('click', function () { s.run = true; s.trip = false; s.paused = false; bPause.textContent = T.pause; setAuto(false); s.mv = 100; syncControls(); });
-    bPause.addEventListener('click', function () { s.paused = !s.paused; bPause.textContent = s.paused ? T.resume : T.pause; });
-    $('.b-reset').addEventListener('click', function () { s.run = true; s.trip = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
+    slider.addEventListener('input', function () { if (s.auto) s.sv = +slider.value; else { s.mv = +slider.value; s.demo = false; } sOut.textContent = slider.value + ' %'; });
+    bDemo.addEventListener('click', function () { s.run = true; s.trip = false; s.paused = false; bPause.textContent = T.pause; setAuto(false); s.mv = 100; s.demo = true; syncControls(); draw(); });
+    bPause.addEventListener('click', function () { s.paused = !s.paused; bPause.textContent = s.paused ? T.resume : T.pause; draw(); });
+    $('.b-reset').addEventListener('click', function () { s.run = true; s.trip = false; s.auto = true; s.sv = 60; s.lv = 60; s.mv = s.pos = s.it = 50; s.q = 1; s.hi = false; s.ack = true; s.demo = false; s.paused = false; bPause.textContent = T.pause; hist.length = 0; seed(); syncControls(); draw(); });
     root.querySelectorAll('.hmi-theme button').forEach(function (b) {
         b.addEventListener('click', function () {
             root.dataset.theme = b.dataset.set;

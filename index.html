@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/site.css?v=20261229d">
-    <script src="/assets/site.js?v=20261229d" defer></script>
-    <script src="/assets/hmi.js?v=20261229d" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=20261229f">
+    <script src="/assets/site.js?v=20261229f" defer></script>
+    <script src="/assets/hmi.js?v=20261229f" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -65,35 +65,38 @@
     <div class="wrap">
         <div><h1>DCS改造・計装設計で<br><span class="nb">プラント制御の</span><span class="nb">信頼性を支える</span></h1><p>DCSソフトウェアの改造・調整・技術支援を中心に、産業プラントの制御・計装分野を支援します。</p><a class="btn" href="#contact">お問い合わせ</a></div>
         <div><div class="hmi" id="demo" data-theme="gray" role="group" aria-label="操作できる監視画面のデモ">
-<script type="application/json" class="hmi-text">{"run": "運転中", "stop": "停止中", "auto": "自動", "man": "手動", "pStop": "ポンプを停止", "pStart": "ポンプを起動", "sSv": "液位の目標値", "sMv": "調節弁の開度", "pause": "一時停止", "resume": "再開", "mAuto": "自動制御中：液位は目標値で安定しています。", "mMove": "自動制御中：目標値に合わせて調節弁を動かしています。", "mMan": "手動操作中：調節弁の開度をご自身で動かせます。", "mStop": "ポンプ停止中：液が出ていかないため、液位が上がります。", "mStopAuto": "ポンプ停止中：液位を保つため、調節弁が閉じていきます。", "mHigh": "液位高警報：LIC-101 が 85 % を超えました。", "mTrip": "液位低低：ポンプを保護するため自動停止しました。"}</script>
-<div class="hmi-top"><strong>液面制御 デモ画面</strong><div class="seg hmi-theme" role="group" aria-label="配色の切り替え"><button type="button" data-set="gray" aria-pressed="true">グレースケール</button><button type="button" data-set="color" aria-pressed="false">従来の配色</button></div></div>
+<script type="application/json" class="hmi-text">{"run": "運転中", "stop": "停止中", "auto": "自動", "man": "手動", "pStop": "ポンプを停止", "pStart": "ポンプを起動", "sSv": "液位の目標値", "sMv": "調節弁の開度", "pause": "一時停止", "resume": "再開", "mAuto": "自動制御中：液位は目標値で安定しています。", "mMove": "自動制御中：目標値に合わせて調節弁を動かしています。", "hGn": "正常時は色を抑えています。警報が出ると、その箇所だけが赤くなります。", "hGa": "赤いのは警報だけです。枠と記号でも、異常の箇所が分かります。", "hCn": "運転状態や数値も色で示すため、正常時から多くの色が並びます。", "hCa": "警報の赤が、ほかの色に紛れやすくなります。", "mDemo": "調節弁を全開にしました。まもなく液位高警報が出ます。", "mMan": "手動操作中：調節弁の開度をご自身で動かせます。", "mStop": "ポンプ停止中：液が出ていかないため、液位が上がります。", "mStopAuto": "ポンプ停止中：液位を保つため、調節弁が閉じていきます。", "mHigh": "液位高警報：LIC-101 が 85 % を超えました。", "mTrip": "液位低低：ポンプを保護するため自動停止しました。"}</script>
+<div class="hmi-top"><strong>液面制御 デモ画面</strong><div class="seg hmi-theme" role="group" aria-label="配色の切り替え"><button type="button" data-set="color" aria-pressed="false">改造前：従来配色</button><button type="button" data-set="gray" aria-pressed="true">改造後：グレースケール</button></div></div>
 <svg viewBox="0 0 480 284" aria-hidden="true">
-<path class="sig on" data-k="sig" d="M318 30H92V48"/>
-<path class="pipe" d="M8 74H196V96M272 214H470"/>
+<g class="sig on" data-k="sig"><path d="M316 22H92V34"/><path class="tip" d="M92 39l-4-9h8z"/></g><g class="sig on"><path d="M265 60H308"/><path class="tip" d="M316 60l-9-4v8z"/></g>
+<path class="pipe" d="M8 74H196V84M274 214H328M384 198.5H472"/><path class="tick" d="M245 80v4"/>
 <rect class="eq" x="162" y="84" width="112" height="150" rx="4"/><rect class="liq" data-k="liq" x="164" y="144.4" width="108" height="87.6"/>
 <path class="tick" d="M274 107.9h9M274 224.7h9"/><text x="287" y="113">H</text>
 <g data-k="svmark" transform="translate(0 144.4)"><path d="M160 0l-11-6v12z" fill="var(--h-sv)"/></g>
-<g data-k="valve" class="sw on"><path d="M74 60v28l36-28v28z"/></g><path class="tick" d="M92 74V61"/><path class="eq" d="M78 61a14 13 0 0 1 28 0z"/>
-<text x="92" y="110" text-anchor="middle">LV-101</text>
-<text x="324" y="36">LIC-101</text><text data-k="mode" x="324" y="58">AUT</text><text data-k="stat" x="376" y="58">NR</text>
-<g class="lvbox" data-k="lvbox"><rect x="318" y="65" width="126" height="25"/></g><text x="324" y="84">PV</text><text class="val" data-k="lvtxt" x="438" y="84" text-anchor="end">60.0 %</text>
-<text x="324" y="108">SV</text><text data-k="svtxt" x="438" y="108" text-anchor="end">60.0 %</text><text x="324" y="131">MV</text><text data-k="mvtxt" x="438" y="131" text-anchor="end">50.0 %</text>
-<g class="mark" data-k="mark" style="display:none"><path d="M461 65l14 25h-28z"/><text x="461" y="86" text-anchor="middle">1</text></g>
-<g data-k="pump" class="sw on"><circle cx="350" cy="214" r="23"/></g><path class="rotor" d="M340 195L371 214L340 233"/>
-<text x="350" y="257" text-anchor="middle">P-101</text><text data-k="pstate" x="350" y="276" text-anchor="middle">RUN</text>
-<text x="472" y="176" text-anchor="end">FI-102</text><text class="val" data-k="qtxt" x="472" y="199" text-anchor="end">12.0 m³/h</text>
+<path class="tick" d="M92 74V52"/><g data-k="valve" class="sw on"><path d="M74 62v24l36-24v24z"/></g><path class="eq" d="M77 53a15 13 0 0 1 30 0z"/>
+<text x="92" y="107" text-anchor="middle">LV-101</text>
+<circle class="eq" cx="245" cy="60" r="20"/><g class="bub"><text x="245" y="58" text-anchor="middle">LT</text><text x="245" y="72" text-anchor="middle">101</text></g>
+<rect class="frame" x="316" y="12" width="162" height="124"/>
+<text x="324" y="30">LIC-101</text><text data-k="mode" x="324" y="52">AUT</text><text data-k="stat" x="376" y="52">NR</text>
+<g class="lvbox" data-k="lvbox"><rect x="320" y="59" width="122" height="25"/></g><text x="324" y="78">PV</text><text class="val" data-k="lvtxt" x="438" y="78" text-anchor="end">60.0 %</text>
+<text x="324" y="102">SV</text><text data-k="svtxt" x="438" y="102" text-anchor="end">60.0 %</text><text x="324" y="125">MV</text><text data-k="mvtxt" x="438" y="125" text-anchor="end">50.0 %</text>
+<g class="mark" data-k="mark" style="display:none"><path d="M460 59l14 25h-28z"/><text x="460" y="80" text-anchor="middle">1</text></g>
+<path class="eq" d="M338 231L331 243H369L362 231z"/><g data-k="pump" class="sw on"><path d="M350 192H382V205H370A22 22 0 1 1 350 192z"/></g><path class="tick" d="M383 188v21"/><circle class="eye" cx="350" cy="214" r="6"/>
+<text x="350" y="259" text-anchor="middle">P-101</text><text data-k="pstate" x="350" y="277" text-anchor="middle">RUN</text>
+<text x="472" y="154" text-anchor="end">FI-102</text><text class="val" data-k="qtxt" x="472" y="178" text-anchor="end">12.0 m³/h</text>
 <text x="218" y="256" text-anchor="middle">T-101</text></svg>
+<p class="hmi-hint">正常時は色を抑えています。警報が出ると、その箇所だけが赤くなります。</p>
 <div class="hmi-low"><div class="hmi-tl"><b>液位の動き（直近60秒）</b><i>目標値</i></div><canvas class="hmi-trend" aria-hidden="true"></canvas>
 <p class="hmi-msg" role="status">自動制御中：液位は目標値で安定しています。</p>
-<div class="hmi-ctl"><button type="button" class="b-pump">ポンプを停止</button><div class="seg" role="group" aria-label="制御モード"><button type="button" class="b-auto" aria-pressed="true">自動</button><button type="button" class="b-man" aria-pressed="false">手動</button></div><label><span><span class="hmi-slabel">液位の目標値</span><span class="hmi-sout">60 %</span></span><input class="hmi-slider" type="range" min="20" max="95" value="60"></label></div>
-<div class="hmi-ctl"><button type="button" class="b-demo">警報を出してみる</button><button type="button" class="b-ack" disabled>警報確認</button><button type="button" class="b-reset">最初に戻す</button><button type="button" class="b-pause">一時停止</button></div></div></div>
-<p class="hmi-cap">※ 操作できる説明用のデモです。実際の設備とはつながっていません。</p></div>
+<div class="hmi-ctl"><button type="button" class="b-demo">警報を出してみる</button><button type="button" class="b-ack" disabled>警報確認</button><button type="button" class="b-reset">最初に戻す</button><button type="button" class="b-pause">一時停止</button></div>
+<div class="hmi-ctl"><button type="button" class="b-pump">ポンプを停止</button><div class="seg" role="group" aria-label="制御モード"><button type="button" class="b-auto" aria-pressed="true">自動</button><button type="button" class="b-man" aria-pressed="false">手動</button></div><label><span><span class="hmi-slabel">液位の目標値</span><span class="hmi-sout">60 %</span></span><input class="hmi-slider" type="range" min="20" max="95" value="60"></label></div></div></div>
+<p class="hmi-cap">※ 操作できる説明用のデモです。実際の設備とはつながっていません。従来配色の色の使い方は、現場によって異なります。</p></div>
     </div>
 </section>
 <section class="sec" id="services">
     <div class="wrap cols">
         <div><h2>事業内容</h2><p class="lead">DCSソフトウェアの改造を主軸に、計装設計と関連業務を支援します。</p></div>
-        <div><div class="rows"><div><h3>DCSソフトウェア改造・技術支援</h3><p>DCS（分散制御システム）のソフトウェア改造・調整と技術支援を主軸としています。関連するソフトウェアの補助開発・改造支援にも対応します。PLC対応や関連設備の設計・製作は、案件内容に応じて協力会社と連携し、対応を検討します。</p></div><div><h3>監視画面の改造・グレースケール化</h3><p>既設の監視・操作画面の変更に対応します。制御ロジックは変えず、画面だけを変更するご依頼も承ります。グレースケール化では、通常時の配色を抑え、警報や異常を見分けやすい画面に整えます。</p></div><div><h3>既設システム解析・ドキュメント作成</h3><p>既設の制御システムを解析し、計器リストやフローチャート、改造・更新に必要な仕様書を作成します。解析結果は、教育資料の作成や運転状況の可視化にも活用できます。</p></div><div><h3>計装設計・技術支援</h3><p>プラント設備の計装設計と、制御・計装業務に関する技術的なご相談・支援に対応します。</p></div><div><h3>データセンター向け制御システム（新規展開）</h3><p>データセンターの電力・空調・設備監視に向けた制御システム分野への展開を進めています。</p></div></div><p class="note"><a href="#demo">ページ上部のデモ画面</a>で、グレースケールと従来の配色を切り替えて見比べられます。配色や警報の表示は、お客様の基準と運用に合わせて決めます。</p><div class="cases"><h3>ご相談の例</h3><ul><li>既設DCSの制御ロジックやシーケンスを変更したい</li><li>制御ロジックは変えずに、監視画面だけを変更したい（既存画面のグレースケール化など）</li><li>図面や仕様書が残っていない制御システムの内容を整理したい</li><li>更新・改造に向けて、既設システムの仕様書や計器リストを作成したい</li><li>計装設計や制御仕様の検討について、技術的な支援がほしい</li><li>古い制御用PCの修理・延命や、部品の調達について相談したい（協力会社と連携して対応を検討します）</li></ul><a class="btn dark" href="#contact">メールで相談する</a></div></div>
+        <div><div class="rows"><div><h3>DCSソフトウェア改造・技術支援</h3><p>DCS（分散制御システム）のソフトウェア改造・調整と技術支援を主軸としています。関連するソフトウェアの補助開発・改造支援にも対応します。PLC対応や関連設備の設計・製作は、案件内容に応じて協力会社と連携し、対応を検討します。</p></div><div><h3>監視画面の改造・グレースケール化</h3><p>既設の監視・操作画面の変更に対応します。制御ロジックは変えず、画面だけを変更するご依頼も承ります。グレースケール化では、通常時の配色を抑え、警報や異常を見分けやすい画面に整えます。</p></div><div><h3>既設システム解析・ドキュメント作成</h3><p>既設の制御システムを解析し、計器リストやフローチャート、改造・更新に必要な仕様書を作成します。解析結果は、教育資料の作成や運転状況の可視化にも活用できます。</p></div><div><h3>計装設計・技術支援</h3><p>プラント設備の計装設計と、制御・計装業務に関する技術的なご相談・支援に対応します。</p></div><div><h3>データセンター向け制御システム（新規展開）</h3><p>データセンターの電力・空調・設備監視に向けた制御システム分野への展開を進めています。</p></div></div><p class="note"><a href="#demo">ページ上部のデモ画面</a>で、グレースケール化の改造前と改造後を切り替えて見比べられます。配色や警報の表示は、お客様の基準と運用に合わせて決めます。</p><div class="cases"><h3>ご相談の例</h3><ul><li>既設DCSの制御ロジックやシーケンスを変更したい</li><li>制御ロジックは変えずに、監視画面だけを変更したい（既存画面のグレースケール化など）</li><li>図面や仕様書が残っていない制御システムの内容を整理したい</li><li>更新・改造に向けて、既設システムの仕様書や計器リストを作成したい</li><li>計装設計や制御仕様の検討について、技術的な支援がほしい</li><li>古い制御用PCの修理・延命や、部品の調達について相談したい（協力会社と連携して対応を検討します）</li></ul><a class="btn dark" href="#contact">メールで相談する</a></div></div>
     </div>
 </section>
 <section class="sec alt" id="coverage">
