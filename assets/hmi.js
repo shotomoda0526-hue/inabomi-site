@@ -18,7 +18,7 @@
     var T = JSON.parse(root.querySelector('.hmi-text').textContent);
     var $ = function (s) { return root.querySelector(s); };
 
-    /* 状態：lv=液位% sv=目標% mv=弁の指令% pos=弁の実開度% q=ポンプ流量0〜1 */
+    /* 状態：lv=液面% sv=目標% mv=弁の指令% pos=弁の実開度% q=ポンプ流量0〜1 */
     var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, hi: false, ll: false, il: false, deny: false, sim: false, ack: true, paused: false };
     var HI = 85, HI_OFF = 83, LL = 5, LL_OFF = 7, PERMIT = 12, KP = 2.5, TI = 12;
     var hist = [], histT = 0, drawT = 0;
@@ -50,7 +50,7 @@
         s.pos += clamp(s.mv - s.pos, -40 * dt, 40 * dt);
         s.q += clamp((s.run ? 1 : 0) - s.q, -1.2 * dt, 1.2 * dt);
         if (!s.sim) s.lv = clamp(s.lv + (0.08 * s.pos - 4 * s.q) * dt, 0, 100);
-        /* 液位低低：警報は 5 %で発生、7 %で復帰。P-101 は LL 警報の発生中に停止し、起動許可は 12 %超で判定する */
+        /* 液面低低：警報は 5 %で発生、7 %で復帰。P-101 は LL 警報の発生中に停止し、起動許可は 12 %超で判定する */
         var wasLL = s.ll; s.ll = s.ll ? s.lv < LL_OFF : s.lv <= LL;
         if (s.ll && !wasLL) s.ack = false;
         s.il = s.ll;
