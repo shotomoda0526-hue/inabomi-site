@@ -81,7 +81,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi .mark text { fill: #ffffff; font-size: 13px; font-weight: 700; }
 .hmi[data-theme="color"] .mark { visibility: hidden; }
 .hmi-low { padding: 0 14px 14px; }
-.hmi .hmi-hint { margin: 4px 0 0; padding: 0 14px 10px; max-width: none; font-size: 14px; line-height: 1.6; min-height: 32px; color: var(--h-text); }
 .hmi .b-demo { background: var(--h-text); color: var(--h-bg); }
 .hmi-tl { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.6; }
 .hmi-tl b { color: var(--h-pv); }
@@ -99,7 +98,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-theme button { min-height: 36px; padding: 6px 12px; }
 .demo { margin-top: 36px; max-width: 680px; }
 .demo .hmi { margin-top: 16px; border: 1px solid var(--line); scroll-margin-top: 90px; }
-.demo .hmi-cap { margin-top: 10px; font-size: 14px; max-width: none; }
 @media (prefers-reduced-motion: reduce) { .hmi .blink { animation: none; } }
 
 /* 各セクション */
@@ -199,7 +197,6 @@ footer small { margin-left: auto; font-size: 13px; }
     .hmi-ctl .seg { flex: 1 1 100%; }
     .js .hmi-theme { width: 100%; }
     .hmi-theme button { flex: 1; padding: 6px 4px; font-size: 13px; }
-    .hmi .hmi-hint { min-height: 55px; }
     .sec { padding: 60px 0; }
     .sec h2 { font-size: 24px; }
     .rows > div { grid-template-columns: 1fr; gap: 8px; }
