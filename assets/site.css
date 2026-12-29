@@ -140,6 +140,38 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .demo .hmi { margin-top: 16px; border: 1px solid var(--line); scroll-margin-top: 90px; }
 @media (prefers-reduced-motion: reduce) { .hmi .blink, .hmi[data-theme="gray"] svg .al.unack, .hmi .fp-v .al.unack dd { animation: none; } }
 
+.wrap > * { min-width: 0; }
+
+/* 解析資料の例 */
+.docs { margin-top: 44px; }
+.doc-tabs { display: none; margin: 14px 0 0; }
+.js .doc-tabs { display: flex; }
+.doc-tabs button { flex: 0 1 auto; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 8px 18px; color: var(--navy); background: #ffffff; border: 1px solid var(--navy); cursor: pointer; }
+.doc-tabs button + button { border-left: 0; }
+.doc-tabs button[aria-pressed="true"] { color: #ffffff; background: var(--navy); }
+.doc-tabs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.doc { margin-top: 16px; padding: 22px; background: #ffffff; border: 1px solid var(--line); }
+.doc[hidden] { display: none; }
+.js .doc h4 { display: none; }
+.docs table.seq { width: 100%; margin: 0; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.docs .seq th, .docs .seq td { display: table-cell; width: auto; padding: 7px 10px; border: 1px solid var(--line); color: var(--ink); text-align: center; vertical-align: middle; background: none; }
+.docs .seq td:nth-child(n+3), .docs .seq thead th:nth-child(n+3) { width: 11%; font-weight: 700; }
+.docs .seq th:first-child { text-align: left; }
+.docs .seq thead th { font-weight: 700; background: var(--pale); }
+.docs .seq .grp th { font-weight: 700; color: #ffffff; background: var(--navy); }
+.docs .seq tbody th b { display: block; font-weight: 700; }
+.docs .seq tbody th span { font-weight: 400; font-size: 14px; color: var(--text); }
+.doc svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.pad-s { overflow-x: auto; }
+.doc svg.pad { min-width: 640px; max-width: 720px; }
+.doc svg.flow { max-width: 430px; }
+.doc svg path, .doc svg rect { fill: none; stroke: var(--navy); stroke-width: 1.5; }
+.doc svg rect { fill: #ffffff; }
+.doc svg .s { fill: var(--pale); }
+.doc svg .ah { fill: var(--navy); stroke: none; }
+.doc svg text { font-family: inherit; font-size: 15px; fill: var(--ink); }
+.doc svg .lb { font-size: 13px; fill: var(--text); }
+
 /* 各セクション */
 .sec { padding: 88px 0; }
 .sec.alt { background: var(--pale); }
@@ -240,6 +272,13 @@ footer small { margin-left: auto; font-size: 13px; }
     .hmi svg.gr text { font-size: 17px; }
     .hmi svg.gr .val { font-size: 20px; }
     .hmi-ctl button { flex: 1 1 auto; }
+    .doc { padding: 14px 10px; }
+    .doc-tabs button { flex: 1 1 auto; padding: 8px 6px; font-size: 14px; }
+    .docs table.seq { font-size: 13px; }
+    .docs .seq thead th { white-space: nowrap; }
+    .docs .seq tbody th span { font-size: 13px; }
+    .docs .seq th, .docs .seq td { padding: 6px 3px; }
+    .docs .seq th:first-child { padding-left: 8px; overflow-wrap: anywhere; }
     .hmi-ctl .seg { flex: 1 1 100%; }
     .js .hmi-theme { width: 100%; }
     .hmi-theme button { flex: 1; padding: 6px 4px; font-size: 13px; }

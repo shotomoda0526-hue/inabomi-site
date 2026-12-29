@@ -1,3 +1,15 @@
+/* 解析資料の例：表示の切り替え */
+(function () {
+    'use strict';
+    var tabs = document.querySelectorAll('.doc-tabs button');
+    function show(k) {
+        document.querySelectorAll('.doc').forEach(function (d) { d.hidden = d.dataset.pane !== k; });
+        tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.doc === k)); });
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.doc); }); });
+    if (tabs.length) show('t');
+})();
+
 /* トップページの操作できる監視画面（説明用デモ）。日本語版・英語版 共通 */
 (function () {
     'use strict';
