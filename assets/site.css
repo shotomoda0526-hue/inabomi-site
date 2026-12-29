@@ -83,6 +83,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 @keyframes hmi-redliq { 50% { fill: var(--h-liq); } }
 .hmi button:disabled { opacity: .45; cursor: default; }
 .hmi-main { display: grid; grid-template-columns: minmax(0, 1fr) 186px; align-items: center; gap: 0 6px; padding: 8px 10px 8px 0; }
+.hmi text.il { fill: var(--h-alarm); font-weight: 700; }
 .hmi .hit rect { fill: transparent; stroke: none; cursor: pointer; }
 .hmi .hit:hover rect { stroke: var(--h-sv); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .fps { min-height: 512px; }
@@ -196,6 +197,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .doc svg text { font-family: inherit; font-size: 15px; fill: var(--ink); }
 .doc svg .lb { font-size: 13px; fill: var(--text); }
 .doc svg .tg { font-size: 12px; fill: var(--text); }
+.doc svg .mg { font-size: 13px; }
 
 /* 各セクション */
 .sec { padding: 88px 0; }
