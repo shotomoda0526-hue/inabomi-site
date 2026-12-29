@@ -22,8 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/site.css?v=20261223i">
-    <script src="/assets/site.js?v=20261223i" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=20261229r">
+    <script src="/assets/site.js?v=20261229r" defer></script>
+    <script src="/assets/hmi.js?v=20261229r" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -62,7 +63,7 @@
 <main id="main">
 <section class="hero">
     <div class="wrap">
-        <div><h1>Supporting reliable plant control through DCS modification and instrumentation design</h1><p>We focus on DCS software modification, adjustment, and technical support for the control and instrumentation needs of industrial plants.</p><a class="btn" href="#contact">Contact us</a></div>
+        <div><h1>DCS software modification and instrumentation design</h1><p>We modify and adjust existing DCS software. We also take inquiries about operator screen changes and instrumentation design.</p><a class="btn" href="#contact">Contact us</a></div>
         <div><svg class="loop" viewBox="10 24 500 282" role="img" aria-label="Schematic of a flow control loop: flow is measured and the controller adjusts the valve." fill="none" stroke="#fff" stroke-width="2">
                 <path d="M20 270H352M408 270H500" stroke-width="5"/>
                 <path d="M486 260l14 10-14 10" />
@@ -79,19 +80,42 @@
 <section class="sec" id="services">
     <div class="wrap cols">
         <div><h2>Services</h2><p class="lead">Centered on DCS software modification, with instrumentation design and related support.</p></div>
-        <div><div class="rows"><div><h3>DCS software modification and technical support</h3><p>Our core service is DCS (Distributed Control System) software modification, adjustment, and technical support. We also handle supplementary software development and modification related to DCS systems. For PLC work and the design or fabrication of related equipment, we consider each request in coordination with partner companies.</p></div><div><h3>Operator screen modification and grayscale conversion</h3><p>We modify existing monitoring and operation screens, including projects that change only the screens and leave the control logic as it is. Grayscale conversion limits the use of color during normal operation so that alarms and abnormal conditions stand out.</p></div><div><h3>Existing system analysis and documentation</h3><p>We analyze existing control systems and prepare instrument lists, flowcharts, and the specifications needed for modification or upgrade projects. The results can also be used for training materials and operational data visualization.</p></div><div><h3>Instrumentation design and technical support</h3><p>We provide instrumentation design for plant facilities, along with technical consulting and support for control and instrumentation work.</p></div><div><h3>Data center control systems (new initiative)</h3><p>We are expanding into control systems for data center power, cooling, and facility monitoring.</p></div></div><div class="screens"><h3>What grayscale conversion looks like</h3><div class="two"><div><svg viewBox="0 0 440 260" role="img" aria-label="Example of a screen with many colors where the alarm blends in."><rect width="440" height="260" fill="#101010"/>
-<path d="M20 90H110M180 200H262M306 200H420V120" fill="none" stroke="#00c853" stroke-width="8"/>
-<rect x="110" y="50" width="70" height="170" rx="6" fill="#1b1b1b" stroke="#00e5ff" stroke-width="2"/><rect x="112" y="82" width="66" height="136" fill="#2979ff"/>
-<circle cx="284" cy="200" r="22" fill="#ff1744" stroke="#00e5ff" stroke-width="2"/><path d="M275 189l20 11-20 11z" fill="#fff"/>
-<path d="M44 78v24l28-24v24z" fill="#00e676" stroke="#00e5ff" stroke-width="2"/>
-<rect x="222" y="48" width="74" height="24" fill="#ff1744"/><g font-size="14" fill="#ffee00"><text x="122" y="42">T-101</text><text x="262" y="240">P-101</text><text x="36" y="68">FV-101</text><text x="226" y="42">LI-101</text><text x="330" y="86">FI-102</text></g>
-<g font-size="16" font-weight="700"><text x="229" y="66" fill="#ffee00">92.5 %</text><text x="330" y="108" fill="#00ff66">12.4 m³/h</text></g></svg><p>Many colors: the alarm blends into the screen</p></div><div><svg viewBox="0 0 440 260" role="img" aria-label="Example of a grayscale screen where only the alarm uses color."><rect width="440" height="260" fill="#d6d9dc"/>
-<path d="M20 90H110M180 200H262M306 200H420V120" fill="none" stroke="#8a9299" stroke-width="8"/>
-<rect x="110" y="50" width="70" height="170" rx="6" fill="#eef0f1" stroke="#5f676e" stroke-width="2"/><rect x="112" y="82" width="66" height="136" fill="#aeb5bb"/>
-<circle cx="284" cy="200" r="22" fill="#ffffff" stroke="#5f676e" stroke-width="2"/><path d="M275 189l20 11-20 11z" fill="#5f676e"/>
-<path d="M44 78v24l28-24v24z" fill="#ffffff" stroke="#5f676e" stroke-width="2"/>
-<path d="M206 48l13 23h-26z" fill="#e8112d"/><text x="206" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text><rect x="222" y="48" width="74" height="24" fill="none" stroke="#e8112d" stroke-width="3"/><g font-size="14" fill="#2f363c"><text x="122" y="42">T-101</text><text x="262" y="240">P-101</text><text x="36" y="68">FV-101</text><text x="226" y="42">LI-101</text><text x="330" y="86">FI-102</text></g>
-<g font-size="16" font-weight="700"><text x="229" y="66" fill="#1d2328">92.5 %</text><text x="330" y="108" fill="#1f4e79">12.4 m³/h</text></g></svg><p>Color is limited: only the alarm stands out</p></div></div><p class="note">Note: These are illustrations. Colors and alarm display are decided according to your standards and operations.</p></div><div class="cases"><h3>Typical inquiries</h3><ul><li>Changing the control logic or sequences of an existing DCS</li><li>Changing only the operator screens without touching the control logic (such as converting existing screens to grayscale)</li><li>Clarifying a control system whose drawings or specifications are missing</li><li>Preparing specifications and instrument lists ahead of an upgrade or modification</li><li>Technical support for instrumentation design or control specifications</li><li>Repairing or extending the life of aging control PCs, or sourcing parts (considered in coordination with partner companies)</li></ul><a class="btn dark" href="#contact">Contact us by email</a></div></div>
+        <div><div class="rows"><div><h3>DCS software modification and technical support</h3><p>Our core service is DCS software modification, adjustment, and technical support. We also handle supplementary software development and modification related to DCS systems. For PLC work and the design or fabrication of related equipment, we consider each request in coordination with partner companies.</p></div><div><h3>Operator screen modification and grayscale conversion</h3><p>We modify existing monitoring and operation screens, including projects that change only the screens and leave the control logic as it is. We also convert existing screens to grayscale.</p></div><div><h3>Existing system analysis and documentation</h3><p>We analyze existing control systems and prepare instrument lists, flowcharts, and the specifications needed for modification or upgrade projects. The results can also be used for training materials and operational data visualization.</p></div><div><h3>Instrumentation design and technical support</h3><p>We provide instrumentation design for plant facilities, along with technical consulting and support for control and instrumentation work.</p></div><div><h3>Data center control systems (new initiative)</h3><p>We are expanding into control systems for data center power, cooling, and facility monitoring.</p></div></div><div class="demo"><h3>Operator screen demo</h3><p>Colors and alarm display are designed to your standards and operations.</p><div class="hmi" id="demo" data-theme="color" role="group" aria-label="Interactive operator screen demo">
+<script type="application/json" class="hmi-text">{"run": "Running", "stop": "Stopped", "auto": "Auto", "man": "Manual", "pStop": "Stop pump", "pStart": "Start pump", "sSv": "Level setpoint", "sMv": "Valve opening command", "pause": "Pause", "resume": "Resume", "mNone": "No active alarms", "mHigh": "LIC-101  HI  Level high", "mTrip": "LIC-101  LL  Level low-low  P-101 interlock stop", "mDeny": "P-101  Start not permitted  LIC-101 at or below 12%"}</script>
+<div class="hmi-top"><strong>Level control demo</strong><div class="seg hmi-theme" role="group" aria-label="Color scheme"><button type="button" data-set="color" aria-pressed="true">Graphic</button><button type="button" data-set="gray" aria-pressed="false">Grayscale</button></div></div>
+<div class="hmi-main"><svg class="gr" viewBox="0 0 480 284" aria-hidden="true">
+<g class="sig"><path d="M316 22H92V34"/><path class="tip" d="M92 39l-4-9h8z"/></g><g class="sig"><path d="M265 60H308"/><path class="tip" d="M316 60l-9-4v8z"/></g>
+<path class="pipe" d="M8 74H196V84M274 214H328M384 198.5H472"/><path class="tick" d="M245 80v4"/>
+<rect class="eq" x="162" y="84" width="112" height="150" rx="4"/><rect class="liq" data-k="liq" x="164" y="144.4" width="108" height="87.6"/>
+<path class="tick" d="M274 107.9h9M274 224.7h9"/><text x="287" y="113">H</text>
+<g data-k="svmark" transform="translate(0 144.4)"><path d="M160 0l-11-6v12z" fill="var(--h-sv)"/></g>
+<path class="tick" d="M92 74V52"/><g data-k="valve" class="sw on"><path d="M74 62v24l36-24v24z"/></g><path class="eq" d="M77 53a15 13 0 0 1 30 0z"/>
+<text x="92" y="107" text-anchor="middle">LV-101</text>
+<circle class="eq" cx="245" cy="60" r="20"/><g class="bub"><text x="245" y="58" text-anchor="middle">LT</text><text x="245" y="72" text-anchor="middle">101</text></g>
+<rect class="frame" x="316" y="12" width="162" height="124"/>
+<text x="324" y="30">LIC-101</text><text data-k="mode" x="324" y="52">AUT</text><text data-k="stat" x="376" y="52">NR</text>
+<g class="lvbox" data-k="lvbox"><rect x="320" y="59" width="122" height="25"/></g><text x="324" y="78">PV</text><text class="val" data-k="lvtxt" x="438" y="78" text-anchor="end">60.0 %</text>
+<text x="324" y="102">SV</text><text data-k="svtxt" x="438" y="102" text-anchor="end">60.0 %</text><text x="324" y="125">MV</text><text data-k="mvtxt" x="438" y="125" text-anchor="end">50.0 %</text>
+<path class="eq" d="M338 231L331 243H369L362 231z"/><g data-k="pump" class="sw on"><path d="M350 192H382V205H370A22 22 0 1 1 350 192z"/></g><path class="tick" d="M383 188v21"/><circle class="eye" cx="350" cy="214" r="6"/>
+<text x="350" y="259" text-anchor="middle">P-101</text><text data-k="pstate" x="350" y="277" text-anchor="middle">RUN</text>
+<text x="472" y="154" text-anchor="end">FI-102</text><text class="val" data-k="qtxt" x="472" y="178" text-anchor="end">12.0 m³/h</text>
+<text x="218" y="256" text-anchor="middle">T-101</text><g class="hit" data-open="l"><rect x="316" y="12" width="162" height="124"/><rect x="66" y="34" width="52" height="78"/><rect x="223" y="38" width="44" height="44"/></g><g class="hit" data-open="p"><rect x="322" y="186" width="66" height="96"/></g></svg>
+<div class="fps"><div class="seg fp-tabs" role="group" aria-label="Faceplates"><button type="button" data-open="l" aria-pressed="true">LIC-101</button><button type="button" data-open="p" aria-pressed="false">P-101</button></div>
+<section class="fp" data-fp="l" aria-label="LIC-101"><div class="fp-h"><b>LIC-101</b><span>T-101 level</span></div>
+<div class="fp-s"><span data-f="mode">AUT</span><span data-f="stat">NR</span></div>
+<dl class="fp-v"><div data-f="pvrow"><dt>PV <i>%</i></dt><dd data-f="pv">60.0</dd></div><div><dt>SV <i>%</i></dt><dd data-f="sv">60.0</dd></div><div><dt>MV <i>%</i></dt><dd data-f="mv">50.0</dd></div></dl>
+<svg class="bar" viewBox="0 0 150 156" aria-hidden="true"><rect class="slot" x="62" y="8" width="20" height="140"/><rect data-f="bar" class="pvb" x="63" y="64" width="18" height="84"/>
+<path class="tick" d="M82 8h7M82 43h5M82 78h7M82 113h5M82 148h7"/><path class="lim" d="M55 29h7M55 141h7"/><text x="112" y="14">100</text><text x="112" y="83">50</text><text x="112" y="152">0</text>
+<path class="svt" data-f="svt" d="M84 0l12-7v14z"/><path class="mvt" data-f="mvt" d="M60 0l-12-7v14z"/></svg>
+<div class="fp-c"><div class="seg" role="group" aria-label="Control mode"><button type="button" class="b-auto" aria-pressed="true">AUT</button><button type="button" class="b-man" aria-pressed="false">MAN</button></div>
+<label><span><span class="hmi-slabel">Level setpoint</span><span class="hmi-sout">60 %</span></span><input class="hmi-slider" type="range" min="20" max="95" value="60"></label></div></section>
+<section class="fp fp-p" data-fp="p" aria-label="P-101" hidden><div class="fp-h"><b>P-101</b><span>T-101 discharge pump</span></div>
+<div class="fp-s"><span>MAN</span><span data-f="pstat">NR</span></div>
+<dl class="fp-v"><div><dt>PV</dt><dd data-f="ppv">RUN</dd></div><div><dt>FI-102 <i>m³/h</i></dt><dd data-f="fi">12.0</dd></div></dl>
+<div class="fp-c"><div class="seg" role="group" aria-label="P-101"><button type="button" class="b-stop">Stop</button><button type="button" class="b-start">Start</button></div></div></section></div></div>
+<div class="hmi-low"><div class="hmi-tl"><b>LIC-101 PV (60 s)</b><i>SV</i></div><canvas class="hmi-trend" aria-hidden="true"></canvas>
+<p class="hmi-msg" role="status">No active alarms</p>
+<div class="hmi-ctl"><button type="button" class="b-demo">Trigger high level alarm</button><button type="button" class="b-ack" disabled>Acknowledge</button><button type="button" class="b-reset">Reset</button><button type="button" class="b-pause">Pause</button></div></div></div></div><div class="cases"><h3>Typical inquiries</h3><ul><li>Changing the control logic or sequences of an existing DCS</li><li>Changing only the operator screens without touching the control logic (such as converting existing screens to grayscale)</li><li>Clarifying a control system whose drawings or specifications are missing</li><li>Preparing specifications and instrument lists ahead of an upgrade or modification</li><li>Technical support for instrumentation design or control specifications</li><li>Repairing or extending the life of aging control PCs, or sourcing parts (considered in coordination with partner companies)</li></ul><a class="btn dark" href="#contact">Contact us by email</a></div></div>
     </div>
 </section>
 <section class="sec alt" id="coverage">
