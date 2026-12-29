@@ -45,7 +45,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 /* 操作できる監視画面 */
 .hmi { --h-bg: #d9dcdf; --h-bar: #c9cdd1; --h-line: #5b646c; --h-pipe: #8b939a; --h-eq: #eceeef; --h-liq: #a3adb5; --h-text: #2b333a; --h-pv: #1f2b36; --h-sv: #2b333a; --h-on: #2b333a; --h-off: #ffffff; --h-grid: #bfc4c9; --h-alarm: #cf0f28; --h-btn: #f1f2f3;
     background: var(--h-bg); color: var(--h-text); border-radius: 6px; overflow: hidden; }
-.hmi[data-theme="color"] { --h-bg: #0a0a0a; --h-bar: #1c1c1c; --h-line: #00d5e6; --h-pipe: #8d989f; --h-eq: #151515; --h-liq: #2477ff; --h-text: #ffe600; --h-pv: #35ff7a; --h-pvb: #35ff7a; --h-sv: #ff5cf0; --h-on: #00c853; --h-off: #ff2b3d; --h-grid: #333333; --h-alarm: #ff2b3d; --h-btn: #262626; }
+.hmi[data-theme="color"] { --h-bg: #0a0a0a; --h-bar: #1c1c1c; --h-line: #00d5e6; --h-pipe: #8d989f; --h-eq: #151515; --h-liq: #2477ff; --h-text: #ffe600; --h-pv: #35ff7a; --h-pvb: #35ff7a; --h-sv: #ff5cf0; --h-on: #ff2b3d; --h-off: #00c853; --h-grid: #333333; --h-alarm: #ff2b3d; --h-btn: #262626; }
 .hmi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; background: var(--h-bar); }
 .hmi-top strong { font-size: 15px; font-weight: 700; }
 .hmi button { font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; min-height: 40px; padding: 8px 14px; color: var(--h-text); background: var(--h-btn); border: 1px solid var(--h-line); border-radius: 3px; cursor: pointer; }
