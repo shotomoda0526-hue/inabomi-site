@@ -144,6 +144,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 
 /* 解析資料の例 */
 .docs { margin-top: 44px; }
+.cl { overflow-x: auto; }
+.cl pre { margin: 0; min-width: max-content; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 15px; line-height: 1.75; color: var(--ink); }
+.cl-l { display: block; padding: 0 12px 0 8px; border-left: 4px solid transparent; }
+.cl-l i { font-style: normal; color: var(--text); margin-right: 16px; user-select: none; }
+.cl-l.hit { background: #cfe2f3; border-left-color: var(--blue); }
 .sim { display: none; margin-top: 14px; padding: 12px 14px; background: var(--pale); }
 .js .sim { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
 .sim-g { display: flex; align-items: center; gap: 10px; font-size: 14px; }
@@ -287,7 +292,11 @@ footer small { margin-left: auto; font-size: 13px; }
     .hmi svg.gr .val { font-size: 20px; }
     .hmi-ctl button { flex: 1 1 auto; }
     .doc { padding: 14px 10px; }
-    .doc-tabs button { flex: 1 1 auto; padding: 8px 6px; font-size: 14px; }
+    .js .doc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .doc-tabs button, .doc-tabs button + button { padding: 8px 6px; font-size: 14px; border: 1px solid var(--navy); }
+    .cl pre { font-size: 12px; }
+    .cl-l { padding: 0 4px; }
+    .cl-l i { margin-right: 8px; }
     .docs table.seq { font-size: 13px; }
     .docs .seq thead th { white-space: nowrap; }
     .docs .seq tbody th span { font-size: 13px; }
