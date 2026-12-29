@@ -38,6 +38,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hero p { margin-top: 24px; font-size: 17px; color: #d5dfe9; max-width: 34em; }
 .btn { display: inline-block; margin-top: 36px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; padding: 13px 32px; border-radius: 4px; }
 .btn:hover { background: #dce6ef; }
+.phead .wrap { grid-template-columns: 1fr; padding-top: 64px; padding-bottom: 64px; }
+.phead p { max-width: 44em; }
+.case-l { margin-top: 0; padding-left: 1.3em; }
+.case-l li + li { margin-top: 8px; }
 .hero .btn:focus-visible { outline-color: var(--white); }
 .loop { width: 100%; height: auto; display: block; }
 .loop text { font-family: inherit; fill: #ffffff; font-size: 14px; }
