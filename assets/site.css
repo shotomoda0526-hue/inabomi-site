@@ -63,7 +63,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .ops-b button, .ops-x { font: inherit; font-size: 14px; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 8px 14px; color: var(--navy); background: var(--white); border: 1px solid var(--navy); cursor: pointer; }
 .ops-b button[aria-pressed="true"] { color: var(--white); background: var(--navy); }
 .ops-now { position: sticky; top: 72px; bottom: 0; z-index: 5; margin-top: 10px; padding: 12px 16px; background: var(--white); border: 2px solid var(--navy); font-size: 15px; line-height: 1.6; }
-.ops-now.end { top: auto; }
+.ops-now.end:not(.dk) { top: auto; }
 .ops-now[hidden], .ops-now ul[hidden], .ops-res[hidden] { display: none; }
 .ops-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ops-x { min-height: 36px; padding: 4px 10px; font-size: 13px; font-weight: 400; flex: none; }
@@ -76,6 +76,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .ops-now ul { margin: 8px 0 0; padding: 8px 0 0 1.2em; border-top: 1px solid var(--line); }
 .ops-now .ops-note { margin: 6px 0 0; font-weight: 700; color: #b00020; }
 .ops-now .ops-note:empty { display: none; }
+@media (max-height: 800px) { .ops-now li:not(.cur) { display: none; } .ops-now ul:not([hidden]) li { display: list-item; } }
 .sim button:disabled { opacity: .4; cursor: default; }
 .ops-now .ops-res { margin: 6px 0 0; font-weight: 700; color: var(--ink); }
 .hmi:not([data-cas="1"]) .cas, .hmi[data-cas="1"] .sgl { display: none; }
@@ -164,7 +165,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-tl b { color: var(--h-pv); }
 .hmi-tl i { font-style: normal; color: var(--h-sv); }
 .hmi-trend { display: block; width: 100%; height: 76px; }
-.hmi-al { display: flex; gap: 8px; margin-top: 10px; }
+.hmi-al { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; margin-top: 10px; }
+.hmi .hmi-rs { grid-column: 1 / -1; min-height: 24px; margin: 0; max-width: none; padding: 0 0 0 17px; font-size: 14px; line-height: 24px; color: var(--h-text); }
+.hmi-rs b { margin-right: 12px; }
 .hmi .hmi-msg { flex: 1; min-width: 0; margin: 0; max-width: none; min-height: 40px; padding: 8px 12px; font-size: 14px; line-height: 1.6; color: var(--h-text); background: var(--h-bar); border-left: 5px solid transparent; }
 .hmi .hmi-msg.is-alarm { font-weight: 700; border-left-color: var(--h-alarm); }
 .hmi-al .b-ack { display: none; flex: none; }
@@ -218,6 +221,7 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .hmi svg.gr { grid-area: 2 / 1 / 4 / 2; max-height: calc(100vh - 306px); margin: 4px 0 0; }
 .pop .hmi-al { grid-area: 4 / 1 / 6 / 2; align-self: center; margin: 0 0 0 12px; }
 .pop .hmi .hmi-msg { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.pop .hmi .hmi-rs { min-height: 18px; padding-left: 15px; font-size: 12.5px; line-height: 18px; }
 .pop .hmi-al .b-ack { min-height: 34px; padding: 4px 12px; font-size: 13px; }
 .pop .hmi-ctl { grid-area: 6 / 1 / 7 / 3; flex-wrap: nowrap; gap: 6px; margin: 5px 0 0; padding: 4px 12px; }
 .pop .hmi-ctl > b { flex: none; margin-right: 4px; font-size: 13px; }
@@ -245,16 +249,16 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .hmi-trend { grid-area: 5 / 2 / 6 / 3; width: calc(100% - 10px); height: 46px; }
 @media (max-height: 640px) {
     :lang(en) .pop .fps { grid-area: 2 / 2 / 6 / 3; }
-    :lang(en) .pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: 204px; }
+    :lang(en) .pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: 184px; }
     :lang(en) .pop .hmi-tl { grid-area: 3 / 1 / 4 / 2; margin: 0 0 0 12px; }
-    :lang(en) .pop .hmi-trend { grid-area: 4 / 1 / 5 / 2; width: calc(100% - 12px); height: 32px; margin-left: 12px; }
+    :lang(en) .pop .hmi-trend { grid-area: 4 / 1 / 5 / 2; width: calc(100% - 12px); height: 30px; margin-left: 12px; }
     :lang(en) .pop .hmi-al { grid-area: 5 / 1 / 6 / 2; }
 }
 @media (max-height: 640px) and (max-width: 1320px) {
     .pop .fps { grid-area: 2 / 2 / 6 / 3; }
-    .pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: 204px; }
+    .pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: 184px; }
     .pop .hmi-tl { grid-area: 3 / 1 / 4 / 2; margin: 0 0 0 12px; }
-    .pop .hmi-trend { grid-area: 4 / 1 / 5 / 2; width: calc(100% - 12px); height: 32px; margin-left: 12px; }
+    .pop .hmi-trend { grid-area: 4 / 1 / 5 / 2; width: calc(100% - 12px); height: 30px; margin-left: 12px; }
     .pop .hmi-al { grid-area: 5 / 1 / 6 / 2; }
 }
 .pop .ops-now { grid-area: 4 / 1 / 5 / 2; position: static; margin: 0; padding: 3px 12px; font-size: 14px; line-height: 1.5; }

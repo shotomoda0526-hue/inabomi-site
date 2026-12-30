@@ -31,7 +31,7 @@
     ['liq', 'svmark', 'valve', 'pump', 'lvbox', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'vil', 'mode', 'stat', 'cmode', 'cpv', 'csv', 'cmv'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
     var bStart = $('.b-start'), bStop = $('.b-stop'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
     var bDist = $('.b-dist'), cSlider = $('.c-slider');
-    var slider = $('.l-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg');
+    var slider = $('.l-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg'), rs = $('.hmi-rs'), tl = $('.hmi-tl b'), tl0 = tl.textContent;
 
     var f = {};
     root.querySelectorAll('[data-f]').forEach(function (e) { f[e.dataset.f] = e; });
@@ -81,6 +81,8 @@
         if (s.lv > PERMIT) s.deny = false;
         var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
         if (s.hi && !was) { s.ack = false; s.al = s.hh ? 'HH' : 'HI'; }
+        /* 警報が出たら、次の表示更新を待たずに「警報確認」を押せるようにする */
+        if (!s.ack && bAck.disabled) drawT = -1e4;
         histT += dt;
         if (histT >= 0.25) { histT = 0; hist.push([s.lv, s.sv, s.auto]); if (hist.length > 240) hist.shift(); }
     }
@@ -125,9 +127,14 @@
         if (s.ll) setMsg(T.mTrip, true);
         else if (s.hh) setMsg(T.mHH, true);
         else if (s.hi) setMsg(T.mHigh, true);
-        else if (s.deny) setMsg(T.mDeny, false);
         else if (!s.ack) setMsg(['LIC-101', s.al, T.ret].join(document.documentElement.lang === 'en' ? '  ' : '　'), false);
         else setMsg(T.mNone, false);
+        /* 操作結果は警報と分けて出す。未確認の警報を隠さない */
+        if (rs.classList.toggle('on', s.deny) !== !!rs.firstChild) {
+            rs.textContent = '';
+            if (s.deny) { var rb = document.createElement('b'); rb.textContent = T.rsl; rs.appendChild(rb); rs.appendChild(document.createTextNode(T.mDeny)); }
+        }
+        var tt = tl0 + (s.sim ? '　' + T.sim : ''); if (tl.textContent !== tt) tl.textContent = tt;
         trend(); showSeq();
     }
     function trend() {
@@ -152,7 +159,7 @@
         slider.disabled = bAuto.disabled || (s.cas && s.fm !== 'CAS' && !s.auto);
         root.querySelectorAll('[data-cm]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cm === s.fm)); b.disabled = s.hh; });
         var k = busy() ? op.k : -1;
-        root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.cas === '1') === s.cas)); b.disabled = k >= 0 && k !== 5; });
+        root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.cas === '1') === s.cas)); b.disabled = (k >= 0 && k !== 5) || s.hh; });
         bDemo.disabled = k >= 0 && (k !== 2 || op.i > 0); bDist.disabled = k >= 0 && k !== 5;
         document.querySelectorAll('[data-lv]').forEach(function (b) { b.disabled = k >= 0 && k !== 4; });
         root.dataset.cas = s.cas ? '1' : '0';
@@ -173,7 +180,20 @@
     function setFm(m) { if (s.hh) return; s.sim = false; if (s.fm === 'MAN') s.fit = s.fmv - FKP * (s.fsv - s.fpv); s.fm = m; syncControls(); draw(); }
     root.querySelectorAll('[data-cm]').forEach(function (b) { b.addEventListener('click', function () { setFm(b.dataset.cm); }); });
     cSlider.addEventListener('input', function () { s.sim = false; if (s.fm === 'MAN') s.fmv = +cSlider.value; else s.fsv = +cSlider.value; cOut(); });
-    function setCas(c) { s.cas = c; reset(); if (!c) openFp('l'); }
+    /* 構成を切り替えても、液面・ポンプ・警報はそのまま引き継ぐ。弁が急に動かないよう出力も引き継ぐ。
+       操作例「カスケード」の比較中だけは、同じ条件にそろえるため初期値に戻す */
+    function setCas(c) {
+        if (c === s.cas) return;
+        s.cas = c;
+        if (busy()) reset();
+        else {
+            dist = null; s.fm = 'CAS';
+            if (c) { s.mv = s.fsv = s.fpv; s.fmv = s.fit = s.pos; } else s.mv = s.fmv;
+            s.it = s.mv - KP * (s.sv - s.lv);
+            syncControls(); draw();
+        }
+        if (!c) openFp('l');
+    }
     root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.addEventListener('click', function () { setCas(b.dataset.cas === '1'); }); });
     /* 元圧低下から20秒間の液面の最大偏差を、制御構成ごとに記録する */
     var dist = null, res = [null, null], resBox = document.querySelector('.ops-res');
@@ -309,20 +329,45 @@
     opsT.addEventListener('click', function () { var o = opsB.hidden; opsB.hidden = !o; opsT.setAttribute('aria-expanded', String(o)); });
     T.ops.forEach(function (o, k) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0]; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); if (!pop || !pop.open) (k === 4 ? docs : root).scrollIntoView({ block: 'start' }); }); opsB.appendChild(b);
+        b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); aim(true); }); opsB.appendChild(b);
     });
-    now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); showOp(); release(); showSeq(); });
+    now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); s.sim = false; showOp(); release(); draw(); });
     function begin(k, t) { op = null; s.cas = k === 6; reset(); openFp(k === 6 ? 'c' : 'l'); op = { k: k, i: 0, at: mark() }; note(t || ''); showOp(); }
     function showOp() {
         Array.prototype.forEach.call(opsB.children, function (b, k) { b.setAttribute('aria-pressed', String(!!op && op.k === k)); });
         syncControls();
         now.hidden = !op; lab.classList.toggle('done', !!op && !busy()); if (!op) return;
         var o = T.ops[op.k], n = o[1].length, end = op.i >= n, ol = now.querySelector('ol'), ul = now.querySelector('ul');
-        now.classList.toggle('end', end);
+        now.classList.toggle('end', end); now.classList.toggle('dk', op.k === 4); want = true;
         now.querySelector('b').textContent = o[0] + '　' + (end ? T.fin : T.step + ' ' + (op.i + 1) + '/' + n);
         now.querySelector('.ops-aim').textContent = T.aim[op.k];
         ol.textContent = ''; o[1].forEach(function (t, i) { var e = li(t, i < op.i ? '✓' : i + 1); e.className = i < op.i ? 'ok' : i === op.i ? 'cur' : ''; ol.appendChild(e); });
         ul.textContent = ''; o[2].forEach(function (t) { ul.appendChild(li(t)); }); ul.hidden = !end;
+    }
+    /* 通常画面：今の手順で使うボタンや見る場所が、固定した見出しや手順の欄に隠れていたら、見える位置まで送る。
+       スライダーを動かしている間は待つ */
+    var FL = '[data-fp=l] .fp-c', FC = '[data-fp=c] .fp-c', AIM = [[FL, '[data-f=pv]', '[data-f=mv]'], [FL, FL, '[data-f=pv]', FL, '[data-f=mv]'], ['.b-demo', '[data-k=mvtxt]', '.b-ack', '.hmi-msg', FL, FL],
+        [FL, '.hmi-msg', '.b-ack', FL, '.fps', '[data-k=pstate]'], ['[data-lv="4"]', '[data-lv="10"]', '.sim [data-pb="1"]', '[data-doc=b]', '[data-doc=l]', '.ld [data-l=o4]'],
+        ['.b-dist', '.hmi-cas', '.b-dist', '.hmi-trend'], [FC, FC, FC, '[data-k=mode]']];
+    var want = false, down = false, head = document.querySelector('.site-header');
+    addEventListener('pointerdown', function () { down = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) { addEventListener(n, function () { down = false; }, true); });
+    function aim(first) {
+        want = false;
+        if (!op || (pop && pop.open)) return;
+        var e = lab.querySelector(AIM[op.k][op.i]), top = head.getBoundingClientRect().bottom, n = now.getBoundingClientRect(), a = e.getBoundingClientRect(), d = 0, end = !busy();
+        if (!first && a.top >= top && a.bottom <= innerHeight && (a.bottom <= n.top || a.top >= n.bottom)) return;
+        if (op.k === 4) {
+            /* 手順の欄は見出しのすぐ下に固定される。その下に模擬入力（完了後は M2）を置く */
+            var lim = parseFloat(getComputedStyle(now).top) + n.height + 10;
+            d = end ? (a.top + a.bottom) / 2 - (lim + innerHeight) / 2 : docs.querySelector('.sim').getBoundingClientRect().top - lim;
+        } else {
+            var low = innerHeight - n.height - 12;
+            if (first) d = root.getBoundingClientRect().top - top - 12;
+            if (a.bottom - d > low) d = a.bottom - low;
+            if (a.top - d < top + 12) d = a.top - top - 12;
+        }
+        if (Math.abs(d) > 1) window.scrollTo(window.scrollX, window.scrollY + d);
     }
     function watch(dt) {
         if (!busy()) return;
@@ -343,6 +388,8 @@
             pop.showModal(); popX.focus(); draw(); follow();
         });
         popX.addEventListener('click', function () { pop.close(); });
+        /* 開いたまま画面を狭めたら、操作の状態を保って通常の表示に戻す */
+        matchMedia('(max-width: 1079px)').addEventListener('change', function (e) { if (e.matches && pop.open) pop.close(); });
         popF.addEventListener('click', function () { whole = !whole; popF.setAttribute('aria-pressed', String(whole)); popF.textContent = whole ? T.fit0 : T.fit; fit0 = ''; follow(); });
         pop.addEventListener('close', function () {
             hold.parentNode.replaceChild(lab, hold); document.documentElement.classList.remove('pop-on');
@@ -390,6 +437,7 @@
     function loop(t) {
         var dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
         if (seen) { if (!s.paused) step(dt); watch(s.paused ? 0 : dt); }
+        if (want && !down) aim();
         follow();
         /* DCS画面と同じく、表示は1秒ごとに更新する */
         if (seen && t - drawT >= 1000) { drawT = t; draw(); }
