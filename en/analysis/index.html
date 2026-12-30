@@ -22,8 +22,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/site.css?v=20261230w">
-    <script src="/assets/site.js?v=20261230w" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=20261230x">
+    <script src="/assets/site.js?v=20261230x" defer></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://inabomi.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Analysis and documentation"}]}</script>
 </head>
 <body>
@@ -54,31 +54,25 @@
         <div><div class="rows"><div><h3>Instrument list</h3><p>Tag numbers, names, ranges, units, and alarm settings.</p></div><div><h3>I/O list</h3><p>I/O point numbers, names, signal types, and assignments.</p></div><div><h3>Flowcharts</h3><p>The order of sequence processing and the branch conditions.</p></div><div><h3>Logic tables and logic charts</h3><p>Interlock and start conditions, and the actions taken when they are met.</p></div><div><h3>Specifications and as-built documents</h3><p>Control loops, sequences, and interlocks compiled into documents.</p></div></div><a class="btn line" href="/en/#docs">See example flowcharts and charts</a></div>
     </div>
 </section>
-<section class="sec" id="example">
+<section class="sec" id="need">
     <div class="wrap cols">
-        <div><h2>Example lists</h2><p class="lead">The equipment in the demo on our home page, put into analysis documents.</p></div>
-        <div><table class="lst"><caption>Instrument list</caption><thead><tr><th scope="col">Tag</th><th scope="col">Name</th><th scope="col">Range</th><th scope="col">Alarm settings</th></tr></thead><tbody><tr><th scope="row">LIC-101</th><td>T-101 level</td><td>0–100%</td><td>HH 95%<br>HI 85%<br>LL 5%</td></tr><tr><th scope="row">FIC-101</th><td>T-101 inlet flow</td><td>0–24 m³/h</td><td>None</td></tr><tr><th scope="row">FI-102</th><td>T-101 discharge flow</td><td>0–24 m³/h</td><td>None</td></tr></tbody></table><table class="lst"><caption>Interlocks and start conditions</caption><thead><tr><th scope="col">Item</th><th scope="col">Action</th><th scope="col">Condition</th><th scope="col">Cleared when</th></tr></thead><tbody><tr><th scope="row">P-101</th><td>Stop</td><td>LIC-101 LL<br>5% or below</td><td>7% or above<br>Manual restart</td></tr><tr><th scope="row">LV-101</th><td>Close command</td><td>LIC-101 HH<br>95% or above</td><td>Below 90%<br>Manual return to auto</td></tr><tr><th scope="row">P-101</th><td>Start permissive</td><td>LIC-101<br>above 12%</td><td>12% or below</td></tr></tbody></table></div>
+        <div><h2>Points to confirm beforehand</h2><p class="lead">Partial information is fine.</p></div>
+        <div><div class="rows"><div><h3>System information</h3><p>Manufacturer, model, and version.</p></div><div><h3>Scope of analysis</h3><p>Target equipment, number of sequences, and number of instruments. These numbers indicate the amount of work.</p></div><div><h3>Software backup</h3><p>We visit your site for a meeting and take the backup at the same time.</p></div></div><p class="note">For software modification, we ask to borrow the software license of the target system during the work period.</p></div>
     </div>
 </section>
-<section class="sec alt" id="need">
-    <div class="wrap cols">
-        <div><h2>What we ask you to provide</h2><p class="lead">Partial information is fine. We confirm these points before preparing a quotation.</p></div>
-        <div><div class="rows"><div><h3>Software backup</h3><p>We receive the project data of the target system. If it is difficult to extract, we can discuss collecting it on site.</p></div><div><h3>System information</h3><p>Manufacturer, model, and version.</p></div><div><h3>Scope of analysis</h3><p>Target equipment, number of sequences, and number of instruments. These numbers indicate the amount of work.</p></div><div><h3>Remaining documents</h3><p>Old drawings and specifications are also used to compare with the software.</p></div></div><p class="note">We may ask to borrow equipment of the target system to check the software.</p></div>
-    </div>
-</section>
-<section class="sec" id="steps">
+<section class="sec alt" id="steps">
     <div class="wrap cols">
         <div><h2>How a project proceeds</h2></div>
-        <div><ol class="flow"><li><h3>Confirming the scope</h3><p>We decide the scope of analysis, the documents to prepare, and the delivery format.</p></li><li><h3>Receiving the data</h3><p>We receive the software backup and any remaining documents.</p></li><li><h3>Analysis</h3><p>We read the sequences, interlocks, instrument settings, and I/O assignments.</p></li><li><h3>Preparing documents</h3><p>We put the results into lists and diagrams.</p></li><li><h3>Review</h3><p>We list open questions and differences from the remaining drawings for you to check.</p></li><li><h3>Delivery</h3><p>We reflect the results of your review and submit the documents.</p></li></ol><p class="note">Based on the analysis, you can also request software modification or screen changes.</p></div>
+        <div><ol class="flow"><li><h3>Meeting and backup</h3><p>On site, we confirm the scope of analysis, the documents to prepare, and the delivery format, and take a backup of the software.</p></li><li><h3>Analysis</h3><p>We read the sequences, interlocks, instrument settings, and I/O assignments.</p></li><li><h3>Preparing documents</h3><p>We put the results into lists and diagrams.</p></li><li><h3>Review</h3><p>We list open questions for you to check.</p></li><li><h3>Delivery</h3><p>We reflect the results of your review and submit the documents.</p></li></ol><p class="note">Based on the analysis, you can also request software modification or screen changes.</p></div>
     </div>
 </section>
-<section class="sec alt" id="target">
+<section class="sec" id="target">
     <div class="wrap cols">
         <div><h2>Supported systems</h2></div>
         <div><table class="systems"><thead><tr><th scope="col">Manufacturer</th><th scope="col">System</th></tr></thead><tbody><tr><th scope="row">Yokogawa</th><td><a href="/en/centum/">CENTUM VP / CENTUM CS 3000</a></td></tr><tr><th scope="row">Azbil</th><td>Harmonas / Harmonas-DEO / TDCS3000</td></tr></tbody></table><p class="note">Inquiries about other DCS are also welcome. We confirm the model, version, and details, then let you know what we can support.</p><p class="note">Company and product names are trademarks or registered trademarks of their respective owners. Their mention on this page does not imply certification, endorsement, or partnership by the manufacturers.</p></div>
     </div>
 </section>
-<section class="sec" id="contact">
+<section class="sec alt" id="contact">
     <div class="wrap cols">
         <div><h2>Contact</h2><p class="lead">Mon–Fri, 9:00–17:00 Japan time (excluding public holidays)</p></div>
         <div><div class="mail-box"><a class="mail" href="mailto:info@inabomi.com">info@inabomi.com</a><p>The button opens an email with fields to fill in. Partial information is fine.</p><div class="mail-acts"><a class="btn dark" href="mailto:info@inabomi.com?subject=Inquiry%20about%20control%20systems&amp;body=To%20Inabomi%20Co.%2C%20Ltd.%0D%0A%0D%0ACompany%3A%0D%0AName%3A%0D%0ATarget%20system%20%28manufacturer%2C%20model%29%3A%0D%0AWhat%20you%20need%3A%0D%0ASite%20location%3A%0D%0APreferred%20timing%3A%0D%0ADrawings%20or%20specifications%20available%20%28yes/no%29%3A%0D%0A%0D%0APartial%20information%20is%20fine.">Write an email</a><button class="copy" type="button" data-done="Copied" data-fail="Could not copy">Copy address</button></div><h3 class="sub">Fields in the email</h3><ul class="ask"><li>Company and name</li><li>Manufacturer and model of the target system</li><li>What you need (modification, screen changes, analysis, documentation, etc.)</li><li>Site location and preferred timing</li><li>Whether drawings or specifications are available</li></ul><h3 class="sub">Handling of drawings and specifications</h3><p>We can sign a non-disclosure agreement before you share any documents. Please let us know if you would like one.</p></div></div>
