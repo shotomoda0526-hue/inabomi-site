@@ -205,6 +205,8 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .ops-b, .pop .ops-b[hidden] { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; }
 .pop .ops-b button { min-height: 28px; padding: 3px 6px; font-size: 12px; white-space: nowrap; }
 .pop .pop-x { grid-area: 1 / 2 / 2 / 3; justify-self: end; display: block; font: inherit; font-size: 14px; font-weight: 700; min-height: 32px; padding: 3px 18px; color: var(--white); background: var(--navy); border: 1px solid var(--navy); cursor: pointer; }
+.pop .pop-f { grid-area: 1 / 2 / 2 / 3; justify-self: end; margin-right: 98px; font: inherit; font-size: 13px; font-weight: 700; min-height: 32px; padding: 3px 14px; color: var(--navy); background: var(--white); border: 1px solid var(--navy); cursor: pointer; }
+.pop .pop-f[hidden] { display: none; }
 .pop button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .pop .hmi { grid-area: 1 / 1 / 3 / 2; height: max-content; display: grid; grid-template-columns: minmax(0, 1fr) 238px; grid-template-rows: repeat(6, auto); column-gap: 12px; padding: 0; align-self: start; min-height: min-content; }
 .pop .hmi-top { grid-area: 1 / 1 / 2 / 3; padding: 2px 12px; }
