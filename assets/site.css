@@ -173,9 +173,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .docs .seq td.hit.on { background: #cfe2f3; }
 .doc svg g.hit rect, .doc svg g.hit path { fill: #cfe2f3; stroke: var(--blue); stroke-width: 3; }
 .doc-tabs { display: none; margin: 14px 0 0; }
-.js .doc-tabs { display: flex; }
-.doc-tabs button { flex: 0 1 auto; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 8px 18px; color: var(--navy); background: #ffffff; border: 1px solid var(--navy); cursor: pointer; }
-.doc-tabs button + button { border-left: 0; }
+.js .doc-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.doc-tabs button { word-break: keep-all; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; min-height: 44px; padding: 8px 18px; color: var(--navy); background: #ffffff; border: 1px solid var(--navy); cursor: pointer; }
 .doc-tabs button[aria-pressed="true"] { color: #ffffff; background: var(--navy); }
 .doc-tabs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .doc { margin-top: 16px; padding: 22px; background: #ffffff; border: 1px solid var(--line); }
@@ -199,6 +198,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .doc svg.logic .sep { stroke: var(--line); stroke-width: 1; stroke-dasharray: 5 4; }
 .doc svg.logic .on > rect { fill: #cfe2f3; }
 .doc svg.logic .on circle:not(.gt) { fill: #1f6fb5; }
+.doc svg.fb .hd { fill: var(--pale); }
+.doc svg.logic .vl { font-size: 13px; font-weight: 700; fill: #1f6fb5; }
+.doc svg.logic .dv { font-size: 13px; font-weight: 700; }
+.doc svg.ld .bus { stroke-width: 2.5; }
+.doc svg.ld .ct, .doc svg.ld .on .ct { stroke: none; }
+.doc svg.ld .on > rect { fill: #a9cdee; }
 .doc svg.flow { max-width: 430px; }
 .doc svg g.go { cursor: pointer; outline: none; }
 .doc svg g.go rect { fill: var(--navy); stroke: var(--navy); }
