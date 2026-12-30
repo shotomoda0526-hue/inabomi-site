@@ -346,30 +346,28 @@
         popF.addEventListener('click', function () { whole = !whole; popF.setAttribute('aria-pressed', String(whole)); popF.textContent = whole ? T.fit0 : T.fit; fit0 = ''; follow(); });
         pop.addEventListener('close', function () {
             hold.parentNode.replaceChild(lab, hold); document.documentElement.classList.remove('pop-on');
-            docs.style.paddingBottom = ''; fit(true); popF.hidden = true; bPop.hidden = false; popX.hidden = true; opsT.disabled = false; bPop.focus({ preventScroll: true }); draw();
+            fit(true); popF.hidden = true; bPop.hidden = false; popX.hidden = true; opsT.disabled = false; bPop.focus({ preventScroll: true }); draw();
         });
     }
-    /* 資料の大きさ：枠に余裕があれば枠いっぱいまで広げる。入りきらないときは「全体を表示」で縮める。
-       操作例の完了後は説明の分だけ枠が狭くなるため、縮めずに確認対象へ送る */
+    /* 資料の大きさ：枠に余裕があれば枠いっぱいまで広げる。入りきらないときは「全体を表示」で縮める。 */
     function fit(off) {
-        var d = docs.querySelector('.doc:not([hidden])'), key = off ? '' : [d.dataset.pane, d.clientWidth, d.offsetHeight, whole, docs.style.paddingBottom].join();
+        var d = docs.querySelector('.doc:not([hidden])'), key = off ? '' : [d.dataset.pane, d.clientWidth, d.offsetHeight, whole].join();
         if (!off && key === fit0) return;
         fit0 = key; mark0 = '';
         docs.querySelectorAll('.doc svg, .doc table, .doc .cl').forEach(function (e) { e.style.width = e.style.maxWidth = e.style.zoom = ''; });
         if (off) return;
         var e = d.querySelector('svg, table, .cl'), svg = e.tagName === 'svg', h = d.querySelector('h4'), c = getComputedStyle(d), q = e.getBoundingClientRect();
         var room = d.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - (h && h.offsetHeight ? h.offsetHeight + 8 : 0) - 4, wide = d.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
-        var k = Math.min(room / q.height, svg ? wide / q.width : 1), small = k < 0.98, done = op && !busy();
-        popF.hidden = !small || !!done;
-        if (svg && (k > 1 || (small && whole && !done))) { e.style.maxWidth = 'none'; e.style.width = Math.floor(q.width * Math.min(k, 1.5)) + 'px'; }
-        else if (!svg && small && whole && !done) e.style.zoom = Math.floor(k * 100) / 100;
+        var k = Math.min(room / q.height, svg ? wide / q.width : 1), small = k < 0.98;
+        popF.hidden = !small;
+        if (svg && (k > 1 || (small && whole))) { e.style.maxWidth = 'none'; e.style.width = Math.floor(q.width * Math.min(k, 1.5)) + 'px'; }
+        else if (!svg && small && whole) e.style.zoom = Math.floor(k * 100) / 100;
     }
-    /* ポップアップでは、今の位置や結果が枠の中に入るように送る。完了の説明は資料の下に置き、資料に重ねない。
+    /* ポップアップでは、今の位置や結果が枠の中に入るように送る。
        LOOK＝成立ルールごとの確認対象。並びの先頭を優先し、全部が入るときはまとめて見せる */
     var mark0 = '', LOOK = { b: { 1: ['ll'], 2: ['run'], 3: ['run'], 4: ['run', 'n3'] }, l: { 1: ['ll'], 2: ['run'], 3: ['run'], 4: ['o4'] }, p: { 1: ['ll'], 2: ['o2'], 3: ['o3'], 4: ['o4'] } };
     function follow() {
         if (!pop || !pop.open) return;
-        docs.style.paddingBottom = op && !busy() ? now.offsetHeight + 7 + 'px' : '';
         var d = docs.querySelector('.doc:not([hidden])'); if (!d) return;
         fit();
         var p = d.dataset.pane, r = walk ? 0 : s.ll ? 1 : held ? held.rule : op && op.k === 4 && !s.run ? 4 : 0, e = [];
