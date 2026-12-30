@@ -31,7 +31,7 @@
     ['liq', 'svmark', 'valve', 'pump', 'lvbox', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'vil', 'mode', 'stat', 'cmode', 'cpv', 'csv', 'cmv'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
     var bStart = $('.b-start'), bStop = $('.b-stop'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
     var bDist = $('.b-dist'), cSlider = $('.c-slider');
-    var slider = $('.l-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg');
+    var slider = $('.l-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg'), rs = $('.hmi-rs'), tl = $('.hmi-tl b'), tl0 = tl.textContent;
 
     var f = {};
     root.querySelectorAll('[data-f]').forEach(function (e) { f[e.dataset.f] = e; });
@@ -81,6 +81,8 @@
         if (s.lv > PERMIT) s.deny = false;
         var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
         if (s.hi && !was) { s.ack = false; s.al = s.hh ? 'HH' : 'HI'; }
+        /* 警報が出たら、次の表示更新を待たずに「警報確認」を押せるようにする */
+        if (!s.ack && bAck.disabled) drawT = -1e4;
         histT += dt;
         if (histT >= 0.25) { histT = 0; hist.push([s.lv, s.sv, s.auto]); if (hist.length > 240) hist.shift(); }
     }
@@ -125,9 +127,14 @@
         if (s.ll) setMsg(T.mTrip, true);
         else if (s.hh) setMsg(T.mHH, true);
         else if (s.hi) setMsg(T.mHigh, true);
-        else if (s.deny) setMsg(T.mDeny, false);
         else if (!s.ack) setMsg(['LIC-101', s.al, T.ret].join(document.documentElement.lang === 'en' ? '  ' : '　'), false);
         else setMsg(T.mNone, false);
+        /* 操作結果は警報と分けて出す。未確認の警報を隠さない */
+        if (rs.classList.toggle('on', s.deny) !== !!rs.firstChild) {
+            rs.textContent = '';
+            if (s.deny) { var rb = document.createElement('b'); rb.textContent = T.rsl; rs.appendChild(rb); rs.appendChild(document.createTextNode(T.mDeny)); }
+        }
+        var tt = tl0 + (s.sim ? '　' + T.sim : ''); if (tl.textContent !== tt) tl.textContent = tt;
         trend(); showSeq();
     }
     function trend() {
@@ -152,7 +159,7 @@
         slider.disabled = bAuto.disabled || (s.cas && s.fm !== 'CAS' && !s.auto);
         root.querySelectorAll('[data-cm]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cm === s.fm)); b.disabled = s.hh; });
         var k = busy() ? op.k : -1;
-        root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.cas === '1') === s.cas)); b.disabled = k >= 0 && k !== 5; });
+        root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.cas === '1') === s.cas)); b.disabled = (k >= 0 && k !== 5) || s.hh; });
         bDemo.disabled = k >= 0 && (k !== 2 || op.i > 0); bDist.disabled = k >= 0 && k !== 5;
         document.querySelectorAll('[data-lv]').forEach(function (b) { b.disabled = k >= 0 && k !== 4; });
         root.dataset.cas = s.cas ? '1' : '0';
@@ -173,7 +180,20 @@
     function setFm(m) { if (s.hh) return; s.sim = false; if (s.fm === 'MAN') s.fit = s.fmv - FKP * (s.fsv - s.fpv); s.fm = m; syncControls(); draw(); }
     root.querySelectorAll('[data-cm]').forEach(function (b) { b.addEventListener('click', function () { setFm(b.dataset.cm); }); });
     cSlider.addEventListener('input', function () { s.sim = false; if (s.fm === 'MAN') s.fmv = +cSlider.value; else s.fsv = +cSlider.value; cOut(); });
-    function setCas(c) { s.cas = c; reset(); if (!c) openFp('l'); }
+    /* 構成を切り替えても、液面・ポンプ・警報はそのまま引き継ぐ。弁が急に動かないよう出力も引き継ぐ。
+       操作例「カスケード」の比較中だけは、同じ条件にそろえるため初期値に戻す */
+    function setCas(c) {
+        if (c === s.cas) return;
+        s.cas = c;
+        if (busy()) reset();
+        else {
+            dist = null; s.fm = 'CAS';
+            if (c) { s.mv = s.fsv = s.fpv; s.fmv = s.fit = s.pos; } else s.mv = s.fmv;
+            s.it = s.mv - KP * (s.sv - s.lv);
+            syncControls(); draw();
+        }
+        if (!c) openFp('l');
+    }
     root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.addEventListener('click', function () { setCas(b.dataset.cas === '1'); }); });
     /* 元圧低下から20秒間の液面の最大偏差を、制御構成ごとに記録する */
     var dist = null, res = [null, null], resBox = document.querySelector('.ops-res');
@@ -212,7 +232,7 @@
         if (!on) s.run = s.deny = false;
         else if (permit) s.run = true;
         else if (!s.ll && !s.run) s.deny = true;
-        timer = setTimeout(function () { held = null; showSeq(); }, 3000);
+        timer = setTimeout(function () { if (op && !busy()) return; held = null; showSeq(); }, 3000);
         syncControls(); draw();
     }
     bStart.addEventListener('click', function () { request(true); });
@@ -309,20 +329,45 @@
     opsT.addEventListener('click', function () { var o = opsB.hidden; opsB.hidden = !o; opsT.setAttribute('aria-expanded', String(o)); });
     T.ops.forEach(function (o, k) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0]; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); (k === 4 ? docs : root).scrollIntoView({ block: 'start' }); }); opsB.appendChild(b);
+        b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); aim(true); }); opsB.appendChild(b);
     });
-    now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); showOp(); });
+    now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); s.sim = false; showOp(); release(); draw(); });
     function begin(k, t) { op = null; s.cas = k === 6; reset(); openFp(k === 6 ? 'c' : 'l'); op = { k: k, i: 0, at: mark() }; note(t || ''); showOp(); }
     function showOp() {
         Array.prototype.forEach.call(opsB.children, function (b, k) { b.setAttribute('aria-pressed', String(!!op && op.k === k)); });
         syncControls();
-        now.hidden = !op; if (!op) return;
+        now.hidden = !op; lab.classList.toggle('done', !!op && !busy()); if (!op) return;
         var o = T.ops[op.k], n = o[1].length, end = op.i >= n, ol = now.querySelector('ol'), ul = now.querySelector('ul');
-        now.classList.toggle('end', end);
+        now.classList.toggle('end', end); now.classList.toggle('dk', op.k === 4); want = true;
         now.querySelector('b').textContent = o[0] + '　' + (end ? T.fin : T.step + ' ' + (op.i + 1) + '/' + n);
         now.querySelector('.ops-aim').textContent = T.aim[op.k];
         ol.textContent = ''; o[1].forEach(function (t, i) { var e = li(t, i < op.i ? '✓' : i + 1); e.className = i < op.i ? 'ok' : i === op.i ? 'cur' : ''; ol.appendChild(e); });
         ul.textContent = ''; o[2].forEach(function (t) { ul.appendChild(li(t)); }); ul.hidden = !end;
+    }
+    /* 通常画面：今の手順で使うボタンや見る場所が、固定した見出しや手順の欄に隠れていたら、見える位置まで送る。
+       スライダーを動かしている間は待つ */
+    var FL = '[data-fp=l] .fp-c', FC = '[data-fp=c] .fp-c', AIM = [[FL, '[data-f=pv]', '[data-f=mv]'], [FL, FL, '[data-f=pv]', FL, '[data-f=mv]'], ['.b-demo', '[data-k=mvtxt]', '.b-ack', '.hmi-msg', FL, FL],
+        [FL, '.hmi-msg', '.b-ack', FL, '.fps', '[data-k=pstate]'], ['[data-lv="4"]', '[data-lv="10"]', '.sim [data-pb="1"]', '[data-doc=b]', '[data-doc=l]', '.ld [data-l=o4]'],
+        ['.b-dist', '.hmi-cas', '.b-dist', '.hmi-trend'], [FC, FC, FC, '[data-k=mode]']];
+    var want = false, down = false, head = document.querySelector('.site-header');
+    addEventListener('pointerdown', function () { down = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) { addEventListener(n, function () { down = false; }, true); });
+    function aim(first) {
+        want = false;
+        if (!op || (pop && pop.open)) return;
+        var e = lab.querySelector(AIM[op.k][op.i]), top = head.getBoundingClientRect().bottom, n = now.getBoundingClientRect(), a = e.getBoundingClientRect(), d = 0, end = !busy();
+        if (!first && a.top >= top && a.bottom <= innerHeight && (a.bottom <= n.top || a.top >= n.bottom)) return;
+        if (op.k === 4) {
+            /* 手順の欄は見出しのすぐ下に固定される。その下に模擬入力（完了後は M2）を置く */
+            var lim = parseFloat(getComputedStyle(now).top) + n.height + 10;
+            d = end ? (a.top + a.bottom) / 2 - (lim + innerHeight) / 2 : docs.querySelector('.sim').getBoundingClientRect().top - lim;
+        } else {
+            var low = innerHeight - n.height - 12;
+            if (first) d = root.getBoundingClientRect().top - top - 12;
+            if (a.bottom - d > low) d = a.bottom - low;
+            if (a.top - d < top + 12) d = a.top - top - 12;
+        }
+        if (Math.abs(d) > 1) window.scrollTo(window.scrollX, window.scrollY + d);
     }
     function watch(dt) {
         if (!busy()) return;
@@ -331,6 +376,56 @@
         if (bad) { begin(k, bad === 'LL' ? T.nLL : T.nBad); return; }
         if (h && !h()) { op.i = k === 3 && op.i === 4 ? 3 : 0; op.at = mark(); showOp(); return; }
         if (CHECK[k][op.i](op.at, dt)) { op.i++; op.at = mark(); note(''); showOp(); }
+    }
+    /* ポップアップ：監視画面と解析資料をそのまま移して、左右に並べる。閉じると元の位置に戻す */
+    var lab = document.querySelector('.lab'), bPop = root.querySelector('.b-pop'), popX = lab.querySelector('.pop-x'), popF = lab.querySelector('.pop-f'), pop = null, whole = false, fit0 = '', hold = document.createElement('div');
+    if (window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) {
+        pop = document.createElement('dialog'); pop.className = 'pop sec'; pop.setAttribute('aria-label', bPop.textContent);
+        document.body.appendChild(pop); bPop.hidden = false;
+        bPop.addEventListener('click', function () {
+            hold.style.height = lab.offsetHeight + 'px'; lab.parentNode.insertBefore(hold, lab); pop.appendChild(lab);
+            bPop.hidden = true; popX.hidden = false; opsT.disabled = true; document.documentElement.classList.add('pop-on');
+            pop.showModal(); popX.focus(); draw(); follow();
+        });
+        popX.addEventListener('click', function () { pop.close(); });
+        /* 開いたまま画面を狭めたら、操作の状態を保って通常の表示に戻す */
+        matchMedia('(max-width: 1079px)').addEventListener('change', function (e) { if (e.matches && pop.open) pop.close(); });
+        popF.addEventListener('click', function () { whole = !whole; popF.setAttribute('aria-pressed', String(whole)); popF.textContent = whole ? T.fit0 : T.fit; fit0 = ''; follow(); });
+        pop.addEventListener('close', function () {
+            hold.parentNode.replaceChild(lab, hold); document.documentElement.classList.remove('pop-on');
+            fit(true); popF.hidden = true; bPop.hidden = false; popX.hidden = true; opsT.disabled = false; bPop.focus({ preventScroll: true }); draw();
+        });
+    }
+    /* 資料の大きさ：枠に余裕があれば枠いっぱいまで広げる。入りきらないときは「全体を表示」で縮める。 */
+    function fit(off) {
+        var d = docs.querySelector('.doc:not([hidden])'), key = off ? '' : [d.dataset.pane, d.clientWidth, d.offsetHeight, whole].join();
+        if (!off && key === fit0) return;
+        fit0 = key; mark0 = '';
+        docs.querySelectorAll('.doc svg, .doc table, .doc .cl').forEach(function (e) { e.style.width = e.style.maxWidth = e.style.zoom = ''; });
+        if (off) return;
+        var e = d.querySelector('svg, table, .cl'), svg = e.tagName === 'svg', h = d.querySelector('h4'), c = getComputedStyle(d), q = e.getBoundingClientRect();
+        var room = d.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - (h && h.offsetHeight ? h.offsetHeight + 8 : 0) - 4, wide = d.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+        var k = Math.min(room / q.height, svg ? wide / q.width : 1), small = k < 0.98;
+        popF.hidden = !small;
+        if (svg && (k > 1 || (small && whole))) { e.style.maxWidth = 'none'; e.style.width = Math.floor(q.width * Math.min(k, 1.5)) + 'px'; }
+        else if (!svg && small && whole) e.style.zoom = Math.floor(k * 100) / 100;
+    }
+    /* ポップアップでは、今の位置や結果が枠の中に入るように送る。
+       LOOK＝成立ルールごとの確認対象。並びの先頭を優先し、全部が入るときはまとめて見せる */
+    var mark0 = '', LOOK = { b: { 1: ['ll'], 2: ['run'], 3: ['run'], 4: ['run', 'n3'] }, l: { 1: ['ll'], 2: ['run'], 3: ['run'], 4: ['o4'] }, p: { 1: ['ll'], 2: ['o2'], 3: ['o3'], 4: ['o4'] } };
+    function follow() {
+        if (!pop || !pop.open) return;
+        var d = docs.querySelector('.doc:not([hidden])'); if (!d) return;
+        fit();
+        var p = d.dataset.pane, r = walk ? 0 : s.ll ? 1 : held ? held.rule : op && op.k === 4 && !s.run ? 4 : 0, e = [];
+        if (LOOK[p]) (LOOK[p][r] || []).forEach(function (n) { e.push(d.querySelector('[data-l="' + n + '"]' + (p === 'p' ? ' > rect:last-of-type' : ''))); });
+        else { var h = d.querySelectorAll('.flow .hit, .cl-l.hit'); if (h.length) e = [h[h.length - 1]]; }
+        var key = [p, r, d.clientHeight, h ? h.length : 0, h && e[0] ? e[0].dataset.n : ''].join();
+        if (key === mark0) return;
+        mark0 = key; if (!e.length) return;
+        var b = d.getBoundingClientRect(), box = function (l) { var q = l.map(function (x) { return x.getBoundingClientRect(); }); return { top: Math.min.apply(0, q.map(function (x) { return x.top; })) - 32, bottom: Math.max.apply(0, q.map(function (x) { return x.bottom; })) + 32 }; }, a = box(e);
+        if (a.bottom - a.top > d.clientHeight) a = box([e[0]]);
+        if (a.bottom > b.bottom || a.top < b.top) d.scrollTop += (a.top + a.bottom) / 2 - (b.top + b.bottom) / 2;
     }
     function seed() { for (var i = 0; i < 240; i++) hist.push([60, 60, true]); }
 
@@ -342,6 +437,8 @@
     function loop(t) {
         var dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
         if (seen) { if (!s.paused) step(dt); watch(s.paused ? 0 : dt); }
+        if (want && !down) aim();
+        follow();
         /* DCS画面と同じく、表示は1秒ごとに更新する */
         if (seen && t - drawT >= 1000) { drawT = t; draw(); }
         requestAnimationFrame(loop);
