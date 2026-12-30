@@ -19,7 +19,7 @@
     var $ = function (s) { return root.querySelector(s); };
 
     /* 状態：lv=液面% sv=目標% mv=弁の指令% pos=弁の実開度% q=ポンプ流量0〜1 */
-    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, hi: false, hh: false, ll: false, il: false, deny: false, sim: false, ack: true, paused: false,
+    var s = { lv: 60, sv: 60, mv: 50, pos: 50, q: 1, run: true, auto: true, it: 50, uh: '', ul: '', hi: false, hh: false, ll: false, il: false, deny: false, sim: false, ack: true, paused: false,
         /* カスケード：cas=構成 fm=FIC-101のモード fsv/fpv/fmv=流量のSV・PVと弁の指令（%） p=元圧（1=通常） */
         cas: false, fm: 'CAS', fsv: 50, fpv: 50, fmv: 50, fit: 50, p: 1 };
     var FKP = 0.5, FTI = 0.6, FMAX = 24;
@@ -37,7 +37,7 @@
     root.querySelectorAll('[data-f]').forEach(function (e) { f[e.dataset.f] = e; });
 
     /* 操作の履歴（操作例の判定に使う） */
-    var ev = { ack: 0, trip: 0, start: 0, demo: 0, m0: 0, m1: 0, pane: '', rule: 0 };
+    var ev = { ack: 0, al: [], trip: 0, start: 0, demo: 0, m0: 0, m1: 0, pane: '', rule: 0 };
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
     function setMsg(t, alarm) {
         if (msg.textContent !== t) msg.textContent = t;
@@ -46,6 +46,12 @@
     function readColors() {
         var c = getComputedStyle(root);
         ['pv', 'sv', 'grid', 'alarm', 'text', 'line'].forEach(function (k) { col[k] = c.getPropertyValue('--h-' + k).trim(); });
+    }
+    /* 未確認の警報は、液面上側（uh：HI / HH）と下側（ul：LL）に分けて覚える。HH が未確認の間に HI が出ても、HH を消さない */
+    function raise(k) {
+        if (s.ack) { s.uh = ''; s.ul = ''; }
+        if (k === 'LL') s.ul = k; else if (s.uh !== 'HH') s.uh = k;
+        s.ack = false;
     }
     function step(dt) {
         var iman = s.cas && s.fm !== 'CAS';
@@ -71,16 +77,16 @@
         if (!s.sim) s.lv = clamp(s.lv + (0.08 * s.fpv - 4 * s.q) * dt, 0, 100);
         /* 液面低低：警報は 5 %で発生、7 %で復帰。P-101 は LL 警報の発生中に停止し、起動許可は 12 %超で判定する */
         var wasLL = s.ll; s.ll = s.ll ? s.lv < LL_OFF : s.lv <= LL;
-        if (s.ll && !wasLL) { s.ack = false; s.al = 'LL'; }
+        if (s.ll && !wasLL) raise('LL');
         s.il = s.ll;
         /* 液面 HH：95 %で LIC-101 を MAN、MV 0 %にして LV-101 を閉じる。90 %未満で解除し、復旧は運転員の操作による */
         var wasHH = s.hh; s.hh = s.hh ? s.lv >= HH_OFF : s.lv >= HH;
-        if (s.hh && !wasHH) { s.ack = false; s.al = 'HH'; if (s.cas) { s.fm = 'MAN'; s.fmv = 0; } else { s.auto = false; s.mv = s.it = 0; } }
+        if (s.hh && !wasHH) { raise('HH'); if (s.cas) { s.fm = 'MAN'; s.fmv = 0; } else { s.auto = false; s.mv = s.it = 0; } }
         if (s.hh !== wasHH) syncControls();
         if (s.ll && s.run) { s.run = false; ev.trip++; syncControls(); }
         if (s.lv > PERMIT) s.deny = false;
         var was = s.hi; s.hi = s.hi ? s.lv > HI_OFF : s.lv >= HI;
-        if (s.hi && !was) { s.ack = false; s.al = s.hh ? 'HH' : 'HI'; }
+        if (s.hi && !was) raise(s.hh ? 'HH' : 'HI');
         /* 警報が出たら、次の表示更新を待たずに「警報確認」を押せるようにする */
         if (!s.ack && bAck.disabled) drawT = -1e4;
         histT += dt;
@@ -127,11 +133,14 @@
         if (s.ll) setMsg(T.mTrip, true);
         else if (s.hh) setMsg(T.mHH, true);
         else if (s.hi) setMsg(T.mHigh, true);
-        else if (!s.ack) setMsg(['LIC-101', s.al, T.ret].join(document.documentElement.lang === 'en' ? '  ' : '　'), false);
-        else setMsg(T.mNone, false);
+        /* 復帰したがまだ確認していない警報。発生中の警報があるときは、その下の行に分けて出す */
+        var old = s.ack ? [] : [[s.uh, s.uh === 'HH' ? s.hh : s.hi], [s.ul, s.ll]].filter(function (u) { return u[0] && !u[1]; }).map(function (u) { return ['LIC-101', u[0], T.ret].join(document.documentElement.lang === 'en' ? '  ' : '　'); });
+        if (!al) setMsg(old.shift() || T.mNone, false);
+        old = old.join('　');
         /* 操作結果は警報と分けて出す。未確認の警報を隠さない */
-        if (rs.classList.toggle('on', s.deny) !== !!rs.firstChild) {
-            rs.textContent = '';
+        if (rs.dataset.k !== old + s.deny) {
+            rs.dataset.k = old + s.deny; rs.textContent = '';
+            if (old) { var ro = document.createElement('span'); ro.textContent = old; rs.appendChild(ro); }
             if (s.deny) { var rb = document.createElement('b'); rb.textContent = T.rsl; rs.appendChild(rb); rs.appendChild(document.createTextNode(T.mDeny)); }
         }
         tPv.textContent = s.lv.toFixed(1) + ' %'; tSv.textContent = s.sv.toFixed(1) + ' %';
@@ -288,7 +297,7 @@
         root.querySelectorAll('.fp-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.open === k)); });
     }
     root.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openFp(b.dataset.open); }); });
-    bAck.addEventListener('click', function () { s.ack = true; ev.ack++; ev.al = s.al; draw(); });
+    bAck.addEventListener('click', function () { s.ack = true; ev.ack++; ev.al = [s.uh, s.ul]; draw(); });
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });
     slider.addEventListener('input', function () { s.sim = false; if (s.auto) s.sv = +slider.value; else { s.mv = +slider.value; } sOut.textContent = slider.value + ' %'; });
@@ -308,7 +317,7 @@
        CHECK=達成条件  HOLD=保つべき条件（外れたら手順1から判定し直す）
        BAD=やり直しになる操作。後の手順の操作を先に行った場合も含む */
     var near = function (v, t, w) { return Math.abs(v - t) <= w; }, m3h = function (v) { return Math.round(v * FMAX / 10) / 10; };
-    var acked = function (al) { return function (a) { return ev.ack > a.ack && ev.al === al; }; }, isAut = function () { return s.auto; };
+    var acked = function (al) { return function (a) { return ev.ack > a.ack && ev.al.indexOf(al) >= 0; }; }, isAut = function () { return s.auto; };
     var sv70 = function () { return s.auto && near(s.sv, 70, 2); }, man = function () { return !s.auto; }, mv60 = function () { return !s.auto && near(s.mv, 60, 3); }, mv0 = function () { return !s.auto && s.mv < 1; };
     var deny = function (pane) { return function (a) { return ev.start > a.start && ev.rule === 4 && (!pane || ev.pane === pane); }; };
     var CHECK = [
@@ -323,8 +332,8 @@
     var HOLD = [[null, sv70], [null, man, mv60], [], [null, mv0, null, null, isAut], [], [null, null, function () { return s.cas; }], [null, function () { return s.fm === 'AUT'; }]];
     var stopped = function () { return !s.run; };
     var BAD = [stopped, function () { return !s.run || s.hh; },
-        function () { return s.ll ? 'LL' : !s.run || (op.i > 0 && op.i < 4 && s.auto) || (op.i === 2 && s.al !== 'HH'); },
-        function (a) { return op.i < 2 ? !s.run && ev.trip === a.trip : op.i < 4 && (s.run || (op.i === 2 && (s.auto || s.al !== 'LL'))); },
+        function () { return s.ll ? 'LL' : !s.run || (op.i > 0 && op.i < 4 && s.auto) || (op.i === 2 && s.uh !== 'HH'); },
+        function (a) { return op.i < 2 ? !s.run && ev.trip === a.trip : op.i < 4 && (s.run || (op.i === 2 && (s.auto || !s.ul))); },
          function () { return op.i > 0 && s.run; }, null, function () { return s.hh || s.ll; }];
     var op = null, now = document.querySelector('.ops-now'), opsB = document.querySelector('.ops-b'), opsT = document.querySelector('.ops-t'), li = function (t, c) { var e = document.createElement('li'); if (c !== undefined) { var i = document.createElement('i'); i.textContent = c; e.appendChild(i); } e.appendChild(document.createTextNode(t)); return e; };
     function busy() { return !!op && op.i < CHECK[op.k].length; }
@@ -356,10 +365,16 @@
     var want = false, down = false, head = document.querySelector('.site-header');
     addEventListener('pointerdown', function () { down = true; }, true);
     ['pointerup', 'pointercancel'].forEach(function (n) { addEventListener(n, function () { down = false; }, true); });
+    /* 画面や資料を切り替えたあとは、次に押すボタンを目標にする */
+    function target() {
+        if (op.k === 3 && op.i === 4) return root.querySelector('.fp-p').hidden ? '.fp-tabs [data-open="p"]' : '.b-start';
+        if (op.k === 4 && (op.i === 3 || op.i === 4) && !docs.querySelector('[data-pane="' + 'bl'[op.i - 3] + '"]').hidden) return '.sim [data-pb="1"]';
+        return AIM[op.k][op.i];
+    }
     function aim(first) {
         want = false;
         if (!op || (pop && pop.open)) return;
-        var e = lab.querySelector(AIM[op.k][op.i]), top = head.getBoundingClientRect().bottom, n = now.getBoundingClientRect(), a = e.getBoundingClientRect(), d = 0, end = !busy();
+        var e = lab.querySelector(target()), top = head.getBoundingClientRect().bottom, n = now.getBoundingClientRect(), a = e.getBoundingClientRect(), d = 0, end = !busy();
         if (!first && a.top >= top && a.bottom <= innerHeight && (a.bottom <= n.top || a.top >= n.bottom)) return;
         if (op.k === 4) {
             /* 手順の欄は見出しのすぐ下に固定される。その下に模擬入力（完了後は M2）を置く。使うボタンが下にはみ出すときは、入るところまで送る */
@@ -384,6 +399,7 @@
     }
     /* ポップアップ：監視画面と解析資料をそのまま移して、左右に並べる。閉じると元の位置に戻す */
     var lab = document.querySelector('.lab'), bPop = root.querySelector('.b-pop'), popX = lab.querySelector('.pop-x'), popF = lab.querySelector('.pop-f'), pop = null, whole = false, fit0 = '', hold = document.createElement('div');
+    lab.addEventListener('click', function (e) { if (op && e.target.closest('[data-doc], [data-open]')) want = true; });
     if (window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) {
         pop = document.createElement('dialog'); pop.className = 'pop sec'; pop.setAttribute('aria-label', bPop.textContent);
         document.body.appendChild(pop); bPop.hidden = false;
