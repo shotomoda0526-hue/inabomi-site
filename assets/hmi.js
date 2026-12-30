@@ -358,9 +358,9 @@
         var e = lab.querySelector(AIM[op.k][op.i]), top = head.getBoundingClientRect().bottom, n = now.getBoundingClientRect(), a = e.getBoundingClientRect(), d = 0, end = !busy();
         if (!first && a.top >= top && a.bottom <= innerHeight && (a.bottom <= n.top || a.top >= n.bottom)) return;
         if (op.k === 4) {
-            /* 手順の欄は見出しのすぐ下に固定される。その下に模擬入力（完了後は M2）を置く */
+            /* 手順の欄は見出しのすぐ下に固定される。その下に資料の選択と模擬入力（完了後は M2）を置く */
             var lim = parseFloat(getComputedStyle(now).top) + n.height + 10;
-            d = end ? (a.top + a.bottom) / 2 - (lim + innerHeight) / 2 : docs.querySelector('.sim').getBoundingClientRect().top - lim;
+            d = end ? (a.top + a.bottom) / 2 - (lim + innerHeight) / 2 : docs.querySelector('.doc-tabs').getBoundingClientRect().top - lim;
         } else {
             var low = innerHeight - n.height - 12;
             if (first) d = root.getBoundingClientRect().top - top - 12;

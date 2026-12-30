@@ -288,11 +288,12 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 }
 :lang(en) .pop .docs > h3 { font-size: 14px; }
 :lang(en) .pop .pop-f { margin-right: 84px; padding: 3px 10px; }
-.pop .sim { flex: none; margin: 0; padding: 6px 10px; gap: 4px 14px; background: var(--white); border: 1px solid var(--line); }
+.pop .sim { flex: none; margin: 4px 0 0; padding: 6px 10px; gap: 4px 14px; background: var(--white); border: 1px solid var(--line); }
+.pop .sim-h { display: none; }
 .pop .sim-g { gap: 6px; font-size: 13px; }
 .pop .sim button { min-height: 32px; padding: 3px 9px; font-size: 13px; }
 .pop .sim .sim-o { font-size: 13px; }
-.pop .doc-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0 0; }
+.pop .doc-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
 .pop .doc-tabs button { min-height: 30px; padding: 3px 4px; font-size: 13px; }
 .pop .doc { flex: 1 1 0; min-height: 0; margin: 4px 0 0; padding: 10px; overflow: auto; }
 .pop .doc svg.flow { max-width: 350px; }
@@ -311,8 +312,9 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .cl-l { display: block; padding: 0 12px 0 8px; border-left: 4px solid transparent; }
 .cl-l i { font-style: normal; color: var(--text); margin-right: 16px; user-select: none; }
 .cl-l.hit { background: #cfe2f3; border-left-color: var(--blue); }
-.sim { display: none; margin-top: 14px; padding: 12px 14px; background: var(--pale); }
+.sim { display: none; margin-top: 6px; padding: 12px 14px; background: var(--pale); }
 .js .sim { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+.sim-h { flex: 0 0 100%; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
 .sim-g { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .sim-s { display: inline-flex; }
 .sim button { font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; min-height: 40px; padding: 6px 13px; color: var(--navy); background: #ffffff; border: 1px solid var(--navy); cursor: pointer; }
