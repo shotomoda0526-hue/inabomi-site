@@ -31,7 +31,7 @@
     ['liq', 'svmark', 'valve', 'pump', 'lvbox', 'lvtxt', 'svtxt', 'mvtxt', 'qtxt', 'pstate', 'vil', 'mode', 'stat', 'cmode', 'cpv', 'csv', 'cmv'].forEach(function (k) { el[k] = $('[data-k="' + k + '"]'); });
     var bStart = $('.b-start'), bStop = $('.b-stop'), bAuto = $('.b-auto'), bMan = $('.b-man'), bDemo = $('.b-demo'), bPause = $('.b-pause'), bAck = $('.b-ack');
     var bDist = $('.b-dist'), cSlider = $('.c-slider');
-    var slider = $('.l-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg'), rs = $('.hmi-rs'), tl = $('.hmi-tl b'), tl0 = tl.textContent;
+    var slider = $('.l-slider'), sLabel = $('.hmi-slabel'), sOut = $('.hmi-sout'), msg = $('.hmi-msg'), rs = $('.hmi-rs'), tl = $('.hmi-tl'), tPv = tl.querySelector('[data-t=pv]'), tSv = tl.querySelector('[data-t=sv]'), tSim = tl.querySelector('.smu');
 
     var f = {};
     root.querySelectorAll('[data-f]').forEach(function (e) { f[e.dataset.f] = e; });
@@ -134,7 +134,8 @@
             rs.textContent = '';
             if (s.deny) { var rb = document.createElement('b'); rb.textContent = T.rsl; rs.appendChild(rb); rs.appendChild(document.createTextNode(T.mDeny)); }
         }
-        var tt = tl0 + (s.sim ? '　' + T.sim : ''); if (tl.textContent !== tt) tl.textContent = tt;
+        tPv.textContent = s.lv.toFixed(1) + ' %'; tSv.textContent = s.sv.toFixed(1) + ' %';
+        if (tl.classList.toggle('sm', s.sim) !== !!tSim.firstChild) tSim.textContent = s.sim ? T.sim : '';
         trend(); showSeq();
     }
     function trend() {
@@ -142,10 +143,13 @@
         if (!w) return;
         if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
         cx.setTransform(r, 0, 0, r, 0, 0); cx.clearRect(0, 0, w, h);
-        var y = function (v) { return h - 3 - (h - 6) * v / 100; }, x = function (i) { return w - (hist.length - 1 - i) * w / 239; };
+        /* 左に目盛り（0・50・100 %）。高さが足りないときは 50 を省く */
+        var g = 30, m = 7, y = function (v) { return h - m - (h - 2 * m) * v / 100; }, x = function (i) { return w - (hist.length - 1 - i) * (w - g) / 239; };
+        cx.fillStyle = col.text; cx.font = '12px ' + getComputedStyle(root).fontFamily; cx.textAlign = 'right'; cx.textBaseline = 'middle';
+        (h < 44 ? [0, 100] : [0, 50, 100]).forEach(function (v) { cx.fillText(v, g - 6, y(v) + 0.5); });
         cx.lineWidth = 1; cx.strokeStyle = col.grid;
-        [0, 50, 100].forEach(function (v) { cx.beginPath(); cx.moveTo(0, y(v)); cx.lineTo(w, y(v)); cx.stroke(); });
-        cx.strokeStyle = s.hi ? col.alarm : col.line; cx.globalAlpha = 0.8; cx.setLineDash([3, 5]); cx.beginPath(); cx.moveTo(0, y(HI)); cx.lineTo(w, y(HI)); cx.stroke(); cx.globalAlpha = 1; cx.setLineDash([]);
+        [0, 50, 100].forEach(function (v) { cx.beginPath(); cx.moveTo(g, y(v)); cx.lineTo(w, y(v)); cx.stroke(); });
+        cx.strokeStyle = s.hi ? col.alarm : col.line; cx.globalAlpha = 0.8; cx.setLineDash([3, 5]); cx.beginPath(); cx.moveTo(g, y(HI)); cx.lineTo(w, y(HI)); cx.stroke(); cx.globalAlpha = 1; cx.setLineDash([]);
         cx.strokeStyle = col.sv; cx.lineWidth = 1.5; cx.beginPath();
         hist.forEach(function (p, i) { if (p[2]) { if (i && hist[i - 1][2]) cx.lineTo(x(i), y(p[1])); else cx.moveTo(x(i), y(p[1])); } }); cx.stroke();
         cx.strokeStyle = col.pv; cx.lineWidth = 2.5; cx.lineJoin = 'round'; cx.beginPath();
@@ -358,9 +362,10 @@
         var e = lab.querySelector(AIM[op.k][op.i]), top = head.getBoundingClientRect().bottom, n = now.getBoundingClientRect(), a = e.getBoundingClientRect(), d = 0, end = !busy();
         if (!first && a.top >= top && a.bottom <= innerHeight && (a.bottom <= n.top || a.top >= n.bottom)) return;
         if (op.k === 4) {
-            /* 手順の欄は見出しのすぐ下に固定される。その下に資料の選択と模擬入力（完了後は M2）を置く */
+            /* 手順の欄は見出しのすぐ下に固定される。その下に模擬入力（完了後は M2）を置く。使うボタンが下にはみ出すときは、入るところまで送る */
             var lim = parseFloat(getComputedStyle(now).top) + n.height + 10;
-            d = end ? (a.top + a.bottom) / 2 - (lim + innerHeight) / 2 : docs.querySelector('.doc-tabs').getBoundingClientRect().top - lim;
+            d = end ? (a.top + a.bottom) / 2 - (lim + innerHeight) / 2 : docs.querySelector('.sim').getBoundingClientRect().top - lim;
+            if (!end && a.bottom - d > innerHeight - 12) d = a.bottom - innerHeight + 12;
         } else {
             var low = innerHeight - n.height - 12;
             if (first) d = root.getBoundingClientRect().top - top - 12;
