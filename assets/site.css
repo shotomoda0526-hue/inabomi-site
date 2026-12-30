@@ -189,17 +189,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 html.pop-on { overflow: hidden; }
 dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 8px 10px; border: 0; background: #e6ebf0; color: var(--ink); overflow: auto; }
 .pop::backdrop { background: var(--navy); }
-.pop .lab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(410px, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); gap: 8px 10px; min-height: 100%; height: 100%; max-width: 1760px; margin: 0 auto; }
-.pop .ops { grid-area: 1 / 1 / 2 / 3; display: flex; align-items: center; gap: 12px; margin: 0 96px 0 0; }
-:lang(en) .pop .ops-b button { padding: 5px 7px; font-size: 12px; }
-:lang(en) .pop .ops-t b { font-size: 14px; }
+.pop .lab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(410px, 1fr); grid-template-rows: 32px max-content max-content max-content minmax(0, 1fr); gap: 7px 10px; min-height: 100%; height: 100%; max-width: 1760px; margin: 0 auto; }
+.pop .ops { grid-area: 3 / 1 / 4 / 2; display: flex; align-items: center; gap: 10px; margin: 0; }
+:lang(en) .pop .ops-b button { min-height: 26px; padding: 2px 7px; font-size: 12px; }
+.pop .ops-t b { font-size: 14px; }
+:lang(en) .pop .ops-t { max-width: 80px; line-height: 1.3; }
 .pop .ops-t { width: auto; flex: none; padding: 0; background: none; border: 0; cursor: default; }
 .pop .ops-t::after { display: none; }
-.pop .ops-b, .pop .ops-b[hidden] { display: flex; flex-wrap: nowrap; padding: 0; }
-.pop .ops-b button { min-height: 34px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
-.pop .pop-x { grid-area: 1 / 2 / 2 / 3; justify-self: end; display: block; font: inherit; font-size: 14px; font-weight: 700; min-height: 34px; padding: 5px 18px; color: var(--white); background: var(--navy); border: 1px solid var(--navy); cursor: pointer; }
+.pop .ops-b, .pop .ops-b[hidden] { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; }
+.pop .ops-b button { min-height: 28px; padding: 3px 6px; font-size: 12px; white-space: nowrap; }
+.pop .pop-x { grid-area: 1 / 2 / 2 / 3; justify-self: end; display: block; font: inherit; font-size: 14px; font-weight: 700; min-height: 32px; padding: 3px 18px; color: var(--white); background: var(--navy); border: 1px solid var(--navy); cursor: pointer; }
 .pop button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.pop .hmi { grid-area: 2 / 1 / 3 / 2; display: grid; grid-template-columns: minmax(0, 1fr) 238px; grid-template-rows: auto auto auto auto auto; column-gap: 12px; padding: 0 0 6px; align-self: start; min-height: min-content; }
+.pop .hmi { grid-area: 1 / 1 / 3 / 2; height: max-content; display: grid; grid-template-columns: minmax(0, 1fr) 238px; grid-template-rows: auto auto auto auto auto; column-gap: 12px; padding: 0 0 6px; align-self: start; min-height: min-content; }
 .pop .hmi-top { grid-area: 1 / 1 / 2 / 3; padding: 2px 12px; }
 .pop .hmi-theme button { min-height: 30px; padding: 3px 12px; font-size: 13px; }
 .pop .hmi-main, .pop .hmi-low { display: contents; }
@@ -224,24 +225,24 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .hmi-slider { height: 24px; }
 .pop .hmi-tl { grid-area: 4 / 2 / 5 / 3; margin-right: 10px; font-size: 12px; }
 .pop .hmi-trend { grid-area: 5 / 2 / 6 / 3; width: calc(100% - 10px); height: 46px; }
-.pop .ops-now { grid-area: 3 / 1 / 4 / 2; position: static; margin: 0; padding: 3px 12px; font-size: 14px; line-height: 1.5; }
+.pop .ops-now { grid-area: 4 / 1 / 5 / 2; position: static; margin: 0; padding: 3px 12px; font-size: 14px; line-height: 1.5; }
 .pop .ops-now:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: baseline; }
 .pop .ops-now > * { grid-column: 1 / 3; margin-top: 1px; }
 .pop .ops-h { display: contents; }
 .pop .ops-h > b { grid-area: 1 / 1 / 2 / 2; }
 .pop .ops-now .ops-aim { grid-area: 1 / 2 / 2 / 4; margin: 0; font-size: 12.5px; }
 :lang(en) .pop .ops-now { line-height: 1.4; }
+@media (max-width: 1240px) and (max-height: 640px) { :lang(en) .pop .ops-now .ops-aim { display: none; } }
 :lang(en) .pop .hmi-ctl button { padding: 4px 2px; font-size: 12px; }
 .pop .ops-x { grid-area: 2 / 3 / 3 / 4; align-self: start; min-height: 24px; padding: 0 10px; font-size: 12px; }
 .pop .ops-now li:not(.cur) { display: none; }
 .pop .ops-now ul:not([hidden]) li { display: list-item; }
 .pop .ops-now ul { margin-top: 3px; padding-top: 3px; }
-.pop .docs { grid-area: 2 / 2 / 5 / 3; display: flex; flex-direction: column; min-height: 0; margin: 0; }
-.pop .docs > h3, .pop .docs > p { display: none; }
-.pop .lab.done { grid-template-rows: auto minmax(0, 1fr) auto; }
-.pop .lab.done .hmi { grid-area: 2 / 1 / 4 / 2; }
-.pop .lab.done .docs { grid-area: 2 / 2 / 3 / 3; }
-.pop .lab.done .ops-now { grid-area: 3 / 2 / 4 / 3; }
+.pop .docs { grid-area: 2 / 2 / 6 / 3; display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.pop .docs > h3 { position: absolute; top: 12px; margin: 0; font-size: 16px; line-height: 24px; }
+.pop .docs > p { display: none; }
+.pop .lab.done .ops-now { grid-area: 2 / 2 / 6 / 3; align-self: end; z-index: 2; }
+.pop .lab.done .doc { padding-bottom: 180px; }
 .pop .lab.done .ops-x { grid-row: 1; }
 .pop .lab.done .ops-now .ops-aim { display: none; }
 .pop .lab.done .ops-now ul { grid-column: 1 / 4; }
