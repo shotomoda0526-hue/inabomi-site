@@ -193,7 +193,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-theme { display: none; }
 .js .hmi-theme { display: inline-flex; }
 .hmi-theme button { min-height: 36px; padding: 6px 12px; }
-.demo { margin-top: 36px; }
+.demo { margin-top: 56px; }
 .lab .hmi { border: 1px solid var(--line); scroll-margin-top: 90px; }
 @media (prefers-reduced-motion: reduce) { .hmi .blink, .hmi[data-theme="gray"] svg .al.unack, .hmi .fp-v .al.unack dd { animation: none; } }
 
@@ -397,7 +397,7 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .rows > div { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 26px 0; border-top: 1px solid var(--line); }
 .rows > div:last-child { border-bottom: 1px solid var(--line); }
 .tag { display: inline-block; font-size: 13px; font-weight: 500; color: var(--blue); }
-.cases { margin-top: 52px; }
+.cases { margin-top: 40px; }
 .cases ul { margin-top: 14px; padding-left: 1.3em; }
 .cases li { margin-bottom: 8px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--white); border: 1px solid var(--line); }
