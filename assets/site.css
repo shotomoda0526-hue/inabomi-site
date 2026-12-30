@@ -56,7 +56,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .js .ops { display: block; margin-top: 14px; }
 .ops-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; width: 100%; position: relative; font: inherit; text-align: left; line-height: 1.6; padding: 11px 48px 11px 16px; color: var(--navy); background: var(--pale); border: 1px solid var(--navy); cursor: pointer; }
 .ops-t b { font-size: 16px; }
-.ops-t span { font-size: 14px; }
 .ops-t::after { content: ""; position: absolute; right: 20px; top: 50%; width: 9px; height: 9px; margin-top: -8px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .ops-t[aria-expanded="true"]::after { margin-top: -2px; transform: rotate(225deg); }
 .ops-b { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
@@ -370,6 +369,8 @@ footer small { margin-left: auto; font-size: 13px; }
     .docs .seq tbody th span { font-size: 13px; }
     .docs .seq th, .docs .seq td { padding: 6px 3px; }
     .docs .seq th:first-child { padding-left: 8px; overflow-wrap: anywhere; }
+    .docs .seq tbody th b { white-space: nowrap; }
+    .docs .seq td:nth-child(n+3), .docs .seq thead th:nth-child(n+3) { width: 9%; }
     .hmi-ctl .seg { flex: 1 1 100%; }
     .js .hmi-theme { width: 100%; }
     .hmi-theme button { flex: 1; padding: 6px 4px; font-size: 13px; }

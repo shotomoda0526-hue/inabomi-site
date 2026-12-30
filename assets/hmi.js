@@ -126,7 +126,7 @@
         else if (s.hh) setMsg(T.mHH, true);
         else if (s.hi) setMsg(T.mHigh, true);
         else if (s.deny) setMsg(T.mDeny, false);
-        else if (!s.ack) setMsg('LIC-101　' + s.al + '　' + T.ret, false);
+        else if (!s.ack) setMsg(['LIC-101', s.al, T.ret].join(document.documentElement.lang === 'en' ? '  ' : '　'), false);
         else setMsg(T.mNone, false);
         trend(); showSeq();
     }
@@ -153,7 +153,7 @@
         root.querySelectorAll('[data-cm]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cm === s.fm)); b.disabled = s.hh; });
         var k = busy() ? op.k : -1;
         root.querySelectorAll('.hmi-cas button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.cas === '1') === s.cas)); b.disabled = k >= 0 && k !== 5; });
-        bDemo.disabled = k >= 0 && k !== 2; bDist.disabled = k >= 0 && k !== 5;
+        bDemo.disabled = k >= 0 && (k !== 2 || op.i > 0); bDist.disabled = k >= 0 && k !== 5;
         document.querySelectorAll('[data-lv]').forEach(function (b) { b.disabled = k >= 0 && k !== 4; });
         root.dataset.cas = s.cas ? '1' : '0';
         cSlider.disabled = s.fm === 'CAS' || s.hh; cSlider.value = s.fm === 'MAN' ? s.fmv : s.fsv; cOut();
@@ -193,7 +193,7 @@
     function release() { held = null; walk = null; clearTimeout(timer); }
     /* フローチャートの「開始」：起動操作として、判定を上から順にたどり、最後に実行する */
     var walk = null;
-    /* 5 は「起動許可なし・運転中」。どのルールも成立しない */
+    /* 5 は「起動許可なし・運転中」。起動要求PBのリセットだけを行う */
     function startRule() { return s.ll ? 1 : s.lv > PERMIT ? 2 : s.run ? 5 : 4; }
     function run() {
         if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { request(true); return; }
@@ -242,7 +242,7 @@
         docs.querySelectorAll('[data-v]').forEach(function (t) { var k = t.dataset.v; t.textContent = W[k] || (L[k] ? '1' : '0'); });
         docs.querySelector('[data-go]').classList.toggle('hit', !!walk || (!!held && held.st));
         docs.querySelector('[data-o="run"]').textContent = s.run ? 'RUN' : 'STOP';
-        docs.querySelector('[data-o="rule"]').textContent = rule && rule < 5 ? '0' + rule : docs.dataset.none;
+        docs.querySelector('[data-o="rule"]').textContent = rule ? '0' + rule : docs.dataset.none;
         docs.querySelectorAll('[data-lv]').forEach(function (b) { b.setAttribute('aria-pressed', String(s.sim ? +b.dataset.lv === s.lv : +b.dataset.lv === 60 && Math.abs(s.lv - 60) < 1)); });
     }
     if (docs) {
@@ -264,7 +264,7 @@
         root.querySelectorAll('.fp-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.open === k)); });
     }
     root.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openFp(b.dataset.open); }); });
-    bAck.addEventListener('click', function () { s.ack = true; ev.ack++; draw(); });
+    bAck.addEventListener('click', function () { s.ack = true; ev.ack++; ev.al = s.al; draw(); });
     bAuto.addEventListener('click', function () { setAuto(true); });
     bMan.addEventListener('click', function () { setAuto(false); });
     slider.addEventListener('input', function () { s.sim = false; if (s.auto) s.sv = +slider.value; else { s.mv = +slider.value; } sOut.textContent = slider.value + ' %'; });
@@ -281,23 +281,27 @@
         });
     });
     /* 操作例：手順の達成を判定して順に進める。at は手順に入ったときの操作履歴と値。
-       CHECK=達成条件  HOLD=保つべき条件（外れたら手順1から判定し直す）  BAD=やり直しになる操作 */
+       CHECK=達成条件  HOLD=保つべき条件（外れたら手順1から判定し直す）
+       BAD=やり直しになる操作。後の手順の操作を先に行った場合も含む */
     var near = function (v, t, w) { return Math.abs(v - t) <= w; }, m3h = function (v) { return Math.round(v * FMAX / 10) / 10; };
-    var acked = function (a) { return ev.ack > a.ack; }, isAut = function () { return s.auto; };
+    var acked = function (al) { return function (a) { return ev.ack > a.ack && ev.al === al; }; }, isAut = function () { return s.auto; };
     var sv70 = function () { return s.auto && near(s.sv, 70, 2); }, man = function () { return !s.auto; }, mv60 = function () { return !s.auto && near(s.mv, 60, 3); }, mv0 = function () { return !s.auto && s.mv < 1; };
     var deny = function (pane) { return function (a) { return ev.start > a.start && ev.rule === 4 && (!pane || ev.pane === pane); }; };
     var CHECK = [
         [sv70, function (a, dt) { a.h = near(s.lv, s.sv, 1) ? (a.h || 0) + dt : 0; return a.h > 4; }],
         [man, mv60, function (a) { return s.lv >= a.lv + 5; }, isAut],
-        [function (a) { return ev.demo > a.demo; }, function () { return s.hh && s.mv === 0; }, acked, function () { return !s.hh; }, isAut],
-        [mv0, function (a) { return ev.trip > a.trip; }, acked, isAut, function () { return s.run; }],
+        [function (a) { return ev.demo > a.demo; }, function () { return s.hh && s.mv === 0; }, acked('HH'), function () { return !s.hh; }, isAut],
+        [mv0, function (a) { return ev.trip > a.trip; }, acked('LL'), isAut, function () { return s.run; }],
         [function () { return s.sim && s.ll && !s.run; }, function () { return s.sim && s.lv === 10; }, deny(), deny('b'), deny('l')],
         [function (a) { return ev.m0 > a.m0; }, function () { return s.cas; }, function (a) { return ev.m1 > a.m1; }],
         [function () { op.v = m3h(s.fsv); return s.fm === 'AUT'; }, function () { return Math.abs(m3h(s.fsv) - op.v) > 0.95 && near(s.mv, s.fsv, 0.1); }, function () { return s.fm === 'CAS'; }]
     ];
-    var HOLD = [[null, sv70], [null, man, mv60], [], [null, mv0], [], [null, null, function () { return s.cas; }], [null, function () { return s.fm === 'AUT'; }]];
+    var HOLD = [[null, sv70], [null, man, mv60], [], [null, mv0, null, null, isAut], [], [null, null, function () { return s.cas; }], [null, function () { return s.fm === 'AUT'; }]];
     var stopped = function () { return !s.run; };
-    var BAD = [stopped, function () { return !s.run || s.hh; }, null, function (a) { return op.i < 2 && !s.run && ev.trip === a.trip; }, function () { return op.i > 0 && s.run; }, null, function () { return s.hh || s.ll; }];
+    var BAD = [stopped, function () { return !s.run || s.hh; },
+        function () { return s.ll ? 'LL' : !s.run || (op.i > 0 && op.i < 4 && s.auto) || (op.i === 2 && s.al !== 'HH'); },
+        function (a) { return op.i < 2 ? !s.run && ev.trip === a.trip : op.i < 4 && (s.run || (op.i === 2 && (s.auto || s.al !== 'LL'))); },
+         function () { return op.i > 0 && s.run; }, null, function () { return s.hh || s.ll; }];
     var op = null, now = document.querySelector('.ops-now'), opsB = document.querySelector('.ops-b'), opsT = document.querySelector('.ops-t'), li = function (t, c) { var e = document.createElement('li'); if (c !== undefined) { var i = document.createElement('i'); i.textContent = c; e.appendChild(i); } e.appendChild(document.createTextNode(t)); return e; };
     function busy() { return !!op && op.i < CHECK[op.k].length; }
     function note(t) { now.querySelector('.ops-note').textContent = t; }
@@ -322,8 +326,9 @@
     function watch(dt) {
         if (!busy()) return;
         var k = op.k, h = HOLD[k][op.i];
-        if (BAD[k] && BAD[k](op.at)) { begin(k, T.nBad); return; }
-        if (h && !h()) { op.i = 0; op.at = mark(); showOp(); return; }
+        var bad = BAD[k] && BAD[k](op.at);
+        if (bad) { begin(k, bad === 'LL' ? T.nLL : T.nBad); return; }
+        if (h && !h()) { op.i = k === 3 && op.i === 4 ? 3 : 0; op.at = mark(); showOp(); return; }
         if (CHECK[k][op.i](op.at, dt)) { op.i++; op.at = mark(); note(''); showOp(); }
     }
     function seed() { for (var i = 0; i < 240; i++) hist.push([60, 60, true]); }
@@ -335,7 +340,7 @@
     }
     function loop(t) {
         var dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
-        if (seen && !s.paused) { step(dt); watch(dt); }
+        if (seen) { if (!s.paused) step(dt); watch(s.paused ? 0 : dt); }
         /* DCS画面と同じく、表示は1秒ごとに更新する */
         if (seen && t - drawT >= 1000) { drawT = t; draw(); }
         requestAnimationFrame(loop);
