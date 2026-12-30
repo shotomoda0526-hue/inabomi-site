@@ -309,14 +309,14 @@
     opsT.addEventListener('click', function () { var o = opsB.hidden; opsB.hidden = !o; opsT.setAttribute('aria-expanded', String(o)); });
     T.ops.forEach(function (o, k) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0]; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); (k === 4 ? docs : root).scrollIntoView({ block: 'start' }); }); opsB.appendChild(b);
+        b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); if (!pop || !pop.open) (k === 4 ? docs : root).scrollIntoView({ block: 'start' }); }); opsB.appendChild(b);
     });
     now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); showOp(); });
     function begin(k, t) { op = null; s.cas = k === 6; reset(); openFp(k === 6 ? 'c' : 'l'); op = { k: k, i: 0, at: mark() }; note(t || ''); showOp(); }
     function showOp() {
         Array.prototype.forEach.call(opsB.children, function (b, k) { b.setAttribute('aria-pressed', String(!!op && op.k === k)); });
         syncControls();
-        now.hidden = !op; if (!op) return;
+        now.hidden = !op; lab.classList.toggle('done', !!op && !busy()); if (!op) return;
         var o = T.ops[op.k], n = o[1].length, end = op.i >= n, ol = now.querySelector('ol'), ul = now.querySelector('ul');
         now.classList.toggle('end', end);
         now.querySelector('b').textContent = o[0] + '　' + (end ? T.fin : T.step + ' ' + (op.i + 1) + '/' + n);
@@ -332,6 +332,32 @@
         if (h && !h()) { op.i = k === 3 && op.i === 4 ? 3 : 0; op.at = mark(); showOp(); return; }
         if (CHECK[k][op.i](op.at, dt)) { op.i++; op.at = mark(); note(''); showOp(); }
     }
+    /* ポップアップ：監視画面と解析資料をそのまま移して、左右に並べる。閉じると元の位置に戻す */
+    var lab = document.querySelector('.lab'), bPop = root.querySelector('.b-pop'), popX = lab.querySelector('.pop-x'), pop = null, hold = document.createElement('div');
+    if (window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) {
+        pop = document.createElement('dialog'); pop.className = 'pop sec'; pop.setAttribute('aria-label', bPop.textContent);
+        document.body.appendChild(pop); bPop.hidden = false;
+        bPop.addEventListener('click', function () {
+            hold.style.height = lab.offsetHeight + 'px'; lab.parentNode.insertBefore(hold, lab); pop.appendChild(lab);
+            bPop.hidden = true; popX.hidden = false; opsT.disabled = true; document.documentElement.classList.add('pop-on');
+            pop.showModal(); popX.focus(); draw(); follow();
+        });
+        popX.addEventListener('click', function () { pop.close(); });
+        pop.addEventListener('close', function () {
+            hold.parentNode.replaceChild(lab, hold); document.documentElement.classList.remove('pop-on');
+            bPop.hidden = false; popX.hidden = true; opsT.disabled = false; bPop.focus({ preventScroll: true }); draw();
+        });
+    }
+    /* ポップアップでは、フローチャートとプログラムの今の位置が枠の中に入るように送る */
+    var mark0 = '';
+    function follow() {
+        if (!pop || !pop.open) return;
+        var d = docs.querySelector('.doc:not([hidden])'), h = d ? d.querySelectorAll('.flow .hit, .cl-l.hit') : [], e = h[h.length - 1], key = (d ? d.dataset.pane : '') + h.length + (e ? e.dataset.n || '' : '');
+        if (key === mark0) return;
+        mark0 = key; if (!e) return;
+        var a = e.getBoundingClientRect(), b = d.getBoundingClientRect();
+        if (a.bottom > b.bottom - 12 || a.top < b.top + 12) d.scrollTop += a.top + a.height / 2 - (b.top + b.height / 2);
+    }
     function seed() { for (var i = 0; i < 240; i++) hist.push([60, 60, true]); }
 
     var seen = true, last = 0, vis = {};
@@ -342,6 +368,7 @@
     function loop(t) {
         var dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
         if (seen) { if (!s.paused) step(dt); watch(s.paused ? 0 : dt); }
+        follow();
         /* DCS画面と同じく、表示は1秒ごとに更新する */
         if (seen && t - drawT >= 1000) { drawT = t; draw(); }
         requestAnimationFrame(loop);
