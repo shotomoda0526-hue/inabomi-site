@@ -320,6 +320,7 @@
         var o = T.ops[op.k], n = o[1].length, end = op.i >= n, ol = now.querySelector('ol'), ul = now.querySelector('ul');
         now.classList.toggle('end', end);
         now.querySelector('b').textContent = o[0] + '　' + (end ? T.fin : T.step + ' ' + (op.i + 1) + '/' + n);
+        now.querySelector('.ops-aim').textContent = T.aim[op.k];
         ol.textContent = ''; o[1].forEach(function (t, i) { var e = li(t, i < op.i ? '✓' : i + 1); e.className = i < op.i ? 'ok' : i === op.i ? 'cur' : ''; ol.appendChild(e); });
         ul.textContent = ''; o[2].forEach(function (t) { ul.appendChild(li(t)); }); ul.hidden = !end;
     }

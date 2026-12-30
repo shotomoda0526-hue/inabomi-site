@@ -67,6 +67,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .ops-now[hidden], .ops-now ul[hidden], .ops-res[hidden] { display: none; }
 .ops-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ops-x { min-height: 36px; padding: 4px 10px; font-size: 13px; font-weight: 400; flex: none; }
+.ops-now .ops-aim { margin: 4px 0 0; color: var(--ink); }
 .ops-now ol { margin: 6px 0 0; padding: 0; list-style: none; }
 .ops-now li.ok { color: var(--text); }
 .ops-now li.cur { font-weight: 700; }
