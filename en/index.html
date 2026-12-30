@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/site.css?v=20261230t">
-    <script src="/assets/site.js?v=20261230t" defer></script>
-    <script src="/assets/hmi.js?v=20261230t" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=20261230v">
+    <script src="/assets/site.js?v=20261230v" defer></script>
+    <script src="/assets/hmi.js?v=20261230v" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -121,8 +121,8 @@
 <dl class="fp-v"><div><dt>PV</dt><dd data-f="ppv">RUN</dd></div><div><dt>FI-102 <i>m³/h</i></dt><dd data-f="fi">12.0</dd></div></dl>
 <div class="fp-c"><div class="seg" role="group" aria-label="P-101"><button type="button" class="b-stop">Stop</button><button type="button" class="b-start">Start</button></div></div></section></div></div>
 <div class="hmi-low"><div class="hmi-tl"><b>LIC-101 PV (60 s)</b><i>SV</i></div><canvas class="hmi-trend" aria-hidden="true"></canvas>
-<p class="hmi-msg" role="status">No active alarms</p>
-<div class="hmi-ctl"><button type="button" class="b-demo">Raise level</button><button type="button" class="b-ack" disabled>Acknowledge</button><button type="button" class="b-reset">Reset</button><button type="button" class="b-pause">Pause</button><button type="button" class="b-dist">Lower supply pressure</button><div class="seg hmi-cas" role="group" aria-label="Control structure"><button type="button" data-cas="0" aria-pressed="true">Single</button><button type="button" data-cas="1" aria-pressed="false">Cascade</button></div></div></div></div><div class="ops"><button type="button" class="ops-t" aria-expanded="false" aria-controls="ops-l"><b>Operation examples</b></button><div class="ops-b" id="ops-l" role="group" aria-label="Select an example" hidden></div></div>
+<div class="hmi-al"><p class="hmi-msg" role="status">No active alarms</p><button type="button" class="b-ack" disabled>Acknowledge</button></div>
+<div class="hmi-ctl" role="group" aria-label="Demo controls"><b>Demo controls</b><button type="button" class="b-demo">Raise level</button><button type="button" class="b-dist">Lower supply pressure</button><div class="seg hmi-cas" role="group" aria-label="Control structure"><button type="button" data-cas="0" aria-pressed="true">Single</button><button type="button" data-cas="1" aria-pressed="false">Cascade</button></div><button type="button" class="b-pause">Pause</button><button type="button" class="b-reset">Reset</button></div></div></div><div class="ops"><button type="button" class="ops-t" aria-expanded="false" aria-controls="ops-l"><b>Operation examples</b></button><div class="ops-b" id="ops-l" role="group" aria-label="Select an example" hidden></div></div>
 <div class="ops-now" hidden><div class="ops-h"><b></b><button type="button" class="ops-x">End example</button></div><p class="ops-aim"></p><ol></ol><p class="ops-res" hidden></p><p class="ops-note" role="status"></p><ul hidden></ul></div><div class="docs" id="docs" data-none="None"><h3>Example of analysis documents</h3><p>P-101 start/stop and level LL interlock</p>
 <div class="sim" role="group" aria-label="Simulated input"><div class="sim-g"><b>LIC-101.PV</b><span class="sim-s"><button type="button" data-lv="60" aria-pressed="true">60 %</button><button type="button" data-lv="10" aria-pressed="false">10 %</button><button type="button" data-lv="4" aria-pressed="false">4 %</button></span></div><div class="sim-g"><b>P-101</b><span class="sim-s"><button type="button" data-pb="1">Start</button><button type="button" data-pb="0">Stop</button></span></div><p class="sim-o"><span>P-101 <b data-o="run">RUN</b></span><span>Active rule <b data-o="rule">None</b></span></p></div>
 <div class="doc-tabs" role="group" aria-label="Document type"><button type="button" data-doc="f" aria-pressed="true">Flowchart</button><button type="button" data-doc="t" aria-pressed="false">Logic table</button><button type="button" data-doc="p" aria-pressed="false">Logic chart</button><button type="button" data-doc="k" aria-pressed="false">Program</button><button type="button" data-doc="b" aria-pressed="false">Function blocks</button><button type="button" data-doc="l" aria-pressed="false">Ladder</button></div>

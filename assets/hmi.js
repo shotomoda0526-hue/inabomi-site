@@ -212,7 +212,7 @@
         if (!on) s.run = s.deny = false;
         else if (permit) s.run = true;
         else if (!s.ll && !s.run) s.deny = true;
-        timer = setTimeout(function () { held = null; showSeq(); }, 3000);
+        timer = setTimeout(function () { if (op && !busy()) return; held = null; showSeq(); }, 3000);
         syncControls(); draw();
     }
     bStart.addEventListener('click', function () { request(true); });
@@ -311,7 +311,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0]; b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', function () { res = [null, null]; showRes(); begin(k); if (!pop || !pop.open) (k === 4 ? docs : root).scrollIntoView({ block: 'start' }); }); opsB.appendChild(b);
     });
-    now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); showOp(); });
+    now.querySelector('.ops-x').addEventListener('click', function () { op = null; note(''); showOp(); release(); showSeq(); });
     function begin(k, t) { op = null; s.cas = k === 6; reset(); openFp(k === 6 ? 'c' : 'l'); op = { k: k, i: 0, at: mark() }; note(t || ''); showOp(); }
     function showOp() {
         Array.prototype.forEach.call(opsB.children, function (b, k) { b.setAttribute('aria-pressed', String(!!op && op.k === k)); });
@@ -345,18 +345,25 @@
         popX.addEventListener('click', function () { pop.close(); });
         pop.addEventListener('close', function () {
             hold.parentNode.replaceChild(lab, hold); document.documentElement.classList.remove('pop-on');
-            bPop.hidden = false; popX.hidden = true; opsT.disabled = false; bPop.focus({ preventScroll: true }); draw();
+            docs.style.paddingBottom = ''; bPop.hidden = false; popX.hidden = true; opsT.disabled = false; bPop.focus({ preventScroll: true }); draw();
         });
     }
-    /* ポップアップでは、フローチャートとプログラムの今の位置が枠の中に入るように送る */
-    var mark0 = '';
+    /* ポップアップでは、今の位置や結果が枠の中に入るように送る。完了の説明は資料の下に置き、資料に重ねない。
+       LOOK＝成立ルールごとの確認対象。並びの先頭を優先し、全部が入るときはまとめて見せる */
+    var mark0 = '', LOOK = { b: { 1: ['ll'], 2: ['run'], 3: ['run'], 4: ['run', 'n3'] }, l: { 1: ['ll'], 2: ['run'], 3: ['run'], 4: ['o4'] }, p: { 1: ['ll'], 2: ['o2'], 3: ['o3'], 4: ['o4'] } };
     function follow() {
         if (!pop || !pop.open) return;
-        var d = docs.querySelector('.doc:not([hidden])'), h = d ? d.querySelectorAll('.flow .hit, .cl-l.hit') : [], e = h[h.length - 1], key = (d ? d.dataset.pane : '') + h.length + (e ? e.dataset.n || '' : '');
+        docs.style.paddingBottom = op && !busy() ? now.offsetHeight + 7 + 'px' : '';
+        var d = docs.querySelector('.doc:not([hidden])'); if (!d) return;
+        var p = d.dataset.pane, r = walk ? 0 : s.ll ? 1 : held ? held.rule : op && op.k === 4 && !s.run ? 4 : 0, e = [];
+        if (LOOK[p]) (LOOK[p][r] || []).forEach(function (n) { e.push(d.querySelector('[data-l="' + n + '"]' + (p === 'p' ? ' > rect:last-of-type' : ''))); });
+        else { var h = d.querySelectorAll('.flow .hit, .cl-l.hit'); if (h.length) e = [h[h.length - 1]]; }
+        var key = [p, r, d.clientHeight, h ? h.length : 0, h && e[0] ? e[0].dataset.n : ''].join();
         if (key === mark0) return;
-        mark0 = key; if (!e) return;
-        var a = e.getBoundingClientRect(), b = d.getBoundingClientRect();
-        if (a.bottom > b.bottom - 12 || a.top < b.top + 12) d.scrollTop += a.top + a.height / 2 - (b.top + b.height / 2);
+        mark0 = key; if (!e.length) return;
+        var b = d.getBoundingClientRect(), box = function (l) { var q = l.map(function (x) { return x.getBoundingClientRect(); }); return { top: Math.min.apply(0, q.map(function (x) { return x.top; })) - 32, bottom: Math.max.apply(0, q.map(function (x) { return x.bottom; })) + 32 }; }, a = box(e);
+        if (a.bottom - a.top > d.clientHeight) a = box([e[0]]);
+        if (a.bottom > b.bottom || a.top < b.top) d.scrollTop += (a.top + a.bottom) / 2 - (b.top + b.bottom) / 2;
     }
     function seed() { for (var i = 0; i < 240; i++) hist.push([60, 60, true]); }
 

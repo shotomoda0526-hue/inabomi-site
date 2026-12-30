@@ -79,7 +79,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .sim button:disabled { opacity: .4; cursor: default; }
 .ops-now .ops-res { margin: 6px 0 0; font-weight: 700; color: var(--ink); }
 .hmi:not([data-cas="1"]) .cas, .hmi[data-cas="1"] .sgl { display: none; }
-.hmi-ctl .hmi-cas { margin-left: auto; }
 
 /* 操作できる監視画面 */
 .hmi { --h-bg: #d9dcdf; --h-bar: #c9cdd1; --h-line: #5b646c; --h-pipe: #8b939a; --h-eq: #eceeef; --h-liq: #a3adb5; --h-text: #2b333a; --h-pv: #1f2b36; --h-sv: #2b333a; --h-on: #2b333a; --h-off: #ffffff; --h-grid: #bfc4c9; --h-alarm: #cf0f28; --h-btn: #f1f2f3;
@@ -165,9 +164,16 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hmi-tl b { color: var(--h-pv); }
 .hmi-tl i { font-style: normal; color: var(--h-sv); }
 .hmi-trend { display: block; width: 100%; height: 76px; }
-.hmi .hmi-msg { margin: 10px 0 0; max-width: none; min-height: 40px; padding: 8px 12px; font-size: 14px; line-height: 1.6; color: var(--h-text); background: var(--h-bar); border-left: 5px solid transparent; }
+.hmi-al { display: flex; gap: 8px; margin-top: 10px; }
+.hmi .hmi-msg { flex: 1; min-width: 0; margin: 0; max-width: none; min-height: 40px; padding: 8px 12px; font-size: 14px; line-height: 1.6; color: var(--h-text); background: var(--h-bar); border-left: 5px solid transparent; }
 .hmi .hmi-msg.is-alarm { font-weight: 700; border-left-color: var(--h-alarm); }
-.hmi-ctl { display: none; margin-top: 12px; gap: 10px 14px; align-items: center; }
+.hmi-al .b-ack { display: none; flex: none; }
+.js .hmi-al .b-ack { display: block; }
+.hmi-ctl { display: none; margin: 14px -14px -14px; padding: 10px 14px; gap: 8px; align-items: center; background: #eef2f6; border-top: 1px solid var(--line); }
+.hmi-ctl > b { margin-right: 6px; font-size: 14px; color: var(--navy); }
+.hmi .hmi-ctl button { color: var(--navy); background: var(--white); border-color: #7b8c9c; }
+.hmi .hmi-ctl .seg button[aria-pressed="true"] { color: var(--white); background: var(--navy); border-color: var(--navy); }
+.hmi .hmi-ctl button:focus-visible { outline-color: var(--blue); }
 .js .hmi-ctl { display: flex; flex-wrap: wrap; }
 .hmi-ctl label { flex: 1 1 210px; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .hmi-ctl label span { display: flex; justify-content: space-between; }
@@ -200,15 +206,18 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .ops-b button { min-height: 28px; padding: 3px 6px; font-size: 12px; white-space: nowrap; }
 .pop .pop-x { grid-area: 1 / 2 / 2 / 3; justify-self: end; display: block; font: inherit; font-size: 14px; font-weight: 700; min-height: 32px; padding: 3px 18px; color: var(--white); background: var(--navy); border: 1px solid var(--navy); cursor: pointer; }
 .pop button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.pop .hmi { grid-area: 1 / 1 / 3 / 2; height: max-content; display: grid; grid-template-columns: minmax(0, 1fr) 238px; grid-template-rows: auto auto auto auto auto; column-gap: 12px; padding: 0 0 6px; align-self: start; min-height: min-content; }
+.pop .hmi { grid-area: 1 / 1 / 3 / 2; height: max-content; display: grid; grid-template-columns: minmax(0, 1fr) 238px; grid-template-rows: repeat(6, auto); column-gap: 12px; padding: 0; align-self: start; min-height: min-content; }
 .pop .hmi-top { grid-area: 1 / 1 / 2 / 3; padding: 2px 12px; }
 .pop .hmi-theme button { min-height: 30px; padding: 3px 12px; font-size: 13px; }
 .pop .hmi-main, .pop .hmi-low { display: contents; }
-.pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: calc(100vh - 306px); margin: 4px 0 0; }
-.pop .hmi .hmi-msg { grid-area: 3 / 1 / 4 / 2; margin: 0 0 0 12px; min-height: 32px; padding: 4px 10px; font-size: 13px; }
-.pop .hmi-ctl { grid-area: 4 / 1 / 6 / 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: end; margin: 6px 0 0 12px; }
-.pop .hmi-ctl button { min-height: 32px; padding: 4px 6px; font-size: 13px; }
-.pop .hmi-ctl .b-dist, .pop .hmi-ctl .hmi-cas { grid-column: span 2; margin: 0; }
+.pop .hmi svg.gr { grid-area: 2 / 1 / 4 / 2; max-height: calc(100vh - 306px); margin: 4px 0 0; }
+.pop .hmi-al { grid-area: 4 / 1 / 6 / 2; align-self: center; margin: 0 0 0 12px; }
+.pop .hmi .hmi-msg { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.pop .hmi-al .b-ack { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.pop .hmi-ctl { grid-area: 6 / 1 / 7 / 3; flex-wrap: nowrap; gap: 6px; margin: 5px 0 0; padding: 4px 12px; }
+.pop .hmi-ctl > b { flex: none; margin-right: 4px; font-size: 13px; }
+.pop .hmi-ctl button { flex: 1 1 auto; min-height: 32px; padding: 4px 6px; font-size: 13px; white-space: nowrap; }
+.pop .hmi-ctl .hmi-cas { flex: 1.4 1 auto; }
 .pop .hmi-cas button { flex: 1; }
 .pop .fps { grid-area: 2 / 2 / 4 / 3; min-height: 294px; padding: 5px 10px 0 0; }
 .pop .fp-h b { font-size: 15px; }
@@ -225,6 +234,20 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .hmi-slider { height: 24px; }
 .pop .hmi-tl { grid-area: 4 / 2 / 5 / 3; margin-right: 10px; font-size: 12px; }
 .pop .hmi-trend { grid-area: 5 / 2 / 6 / 3; width: calc(100% - 10px); height: 46px; }
+@media (max-height: 640px) {
+    :lang(en) .pop .fps { grid-area: 2 / 2 / 6 / 3; }
+    :lang(en) .pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: 204px; }
+    :lang(en) .pop .hmi-tl { grid-area: 3 / 1 / 4 / 2; margin: 0 0 0 12px; }
+    :lang(en) .pop .hmi-trend { grid-area: 4 / 1 / 5 / 2; width: calc(100% - 12px); height: 32px; margin-left: 12px; }
+    :lang(en) .pop .hmi-al { grid-area: 5 / 1 / 6 / 2; }
+}
+@media (max-height: 640px) and (max-width: 1320px) {
+    .pop .fps { grid-area: 2 / 2 / 6 / 3; }
+    .pop .hmi svg.gr { grid-area: 2 / 1 / 3 / 2; max-height: 204px; }
+    .pop .hmi-tl { grid-area: 3 / 1 / 4 / 2; margin: 0 0 0 12px; }
+    .pop .hmi-trend { grid-area: 4 / 1 / 5 / 2; width: calc(100% - 12px); height: 32px; margin-left: 12px; }
+    .pop .hmi-al { grid-area: 5 / 1 / 6 / 2; }
+}
 .pop .ops-now { grid-area: 4 / 1 / 5 / 2; position: static; margin: 0; padding: 3px 12px; font-size: 14px; line-height: 1.5; }
 .pop .ops-now:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: baseline; }
 .pop .ops-now > * { grid-column: 1 / 3; margin-top: 1px; }
@@ -242,7 +265,6 @@ dialog.pop { box-sizing: border-box; width: 100vw; height: 100vh; max-width: non
 .pop .docs > h3 { position: absolute; top: 12px; margin: 0; font-size: 16px; line-height: 24px; }
 .pop .docs > p { display: none; }
 .pop .lab.done .ops-now { grid-area: 2 / 2 / 6 / 3; align-self: end; z-index: 2; }
-.pop .lab.done .doc { padding-bottom: 180px; }
 .pop .lab.done .ops-x { grid-row: 1; }
 .pop .lab.done .ops-now .ops-aim { display: none; }
 .pop .lab.done .ops-now ul { grid-column: 1 / 4; }
@@ -437,7 +459,7 @@ footer small { margin-left: auto; font-size: 13px; }
     .ops-now { top: 64px; padding: 10px 12px; font-size: 14px; }
     .ops-now li:not(.cur) { display: none; }
     .ops-now ul:not([hidden]) li { display: list-item; }
-    .hmi-ctl .hmi-cas { margin-left: 0; }
+    .hmi-ctl > b { flex: 1 1 100%; }
     .hmi-cas button { flex: 1; }
     .doc { padding: 14px 10px; }
     .js .doc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
