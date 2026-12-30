@@ -161,7 +161,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .fp-c label span { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .fp-p .fp-c { margin-top: 10px; }
 .hmi-low { padding: 0 14px 14px; }
-.hmi .b-demo { background: var(--h-text); color: var(--h-bg); }
 .hmi-tl { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.6; }
 .hmi-tl b { color: var(--h-pv); }
 .hmi-tl i { font-style: normal; color: var(--h-sv); }
