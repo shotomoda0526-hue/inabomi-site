@@ -139,7 +139,7 @@
         old = old.join('　');
         /* 操作結果は警報と分けて出す。未確認の警報を隠さない */
         if (rs.dataset.k !== old + s.deny) {
-            rs.dataset.k = old + s.deny; rs.textContent = '';
+            rs.dataset.k = old + s.deny; rs.textContent = ''; want = true;
             if (old) { var ro = document.createElement('span'); ro.textContent = old; rs.appendChild(ro); }
             if (s.deny) { var rb = document.createElement('b'); rb.textContent = T.rsl; rs.appendChild(rb); rs.appendChild(document.createTextNode(T.mDeny)); }
         }
@@ -359,8 +359,8 @@
     }
     /* 通常画面：今の手順で使うボタンや見る場所が、固定した見出しや手順の欄に隠れていたら、見える位置まで送る。
        スライダーを動かしている間は待つ */
-    var FL = '[data-fp=l] .fp-c', FC = '[data-fp=c] .fp-c', AIM = [[FL, '[data-f=pv]', '[data-f=mv]'], [FL, FL, '[data-f=pv]', FL, '[data-f=mv]'], ['.b-demo', '[data-k=mvtxt]', '.b-ack', '.hmi-msg', FL, FL],
-        [FL, '.hmi-msg', '.b-ack', FL, '.fps', '[data-k=pstate]'], ['[data-lv="4"]', '[data-lv="10"]', '.sim [data-pb="1"]', '[data-doc=b]', '[data-doc=l]', '.ld [data-l=o4]'],
+    var FL = '[data-fp=l] .fp-c', FC = '[data-fp=c] .fp-c', AIM = [[FL, '[data-f=pv]', '[data-f=mv]'], [FL, FL, '[data-f=pv]', FL, '[data-f=mv]'], ['.b-demo', '[data-k=mvtxt]', '.hmi-al', '.hmi-al', FL, FL],
+        [FL, '.hmi-msg', '.hmi-al', FL, '.fps', '[data-k=pstate]'], ['[data-lv="4"]', '[data-lv="10"]', '.sim [data-pb="1"]', '[data-doc=b]', '[data-doc=l]', '.ld [data-l=o4]'],
         ['.b-dist', '.hmi-cas', '.b-dist', '.hmi-trend'], [FC, FC, FC, '[data-k=mode]']];
     var want = false, down = false, head = document.querySelector('.site-header');
     addEventListener('pointerdown', function () { down = true; }, true);
