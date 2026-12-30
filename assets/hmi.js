@@ -177,8 +177,11 @@
         /* ロジックチャート：条件と論理演算の結果を、成立している間だけ色を付ける */
         var sp = !!held && held.sp, st = !!held && held.st, ok = s.lv > PERMIT, L = { ll: s.ll, sp: sp, st: st, ok: ok, nll: !s.ll, nsp: !sp, nok: !ok, run: s.run, c5: s.lv <= LL, c7: s.lv < LL_OFF,
             o3: s.ll || sp, o2: !s.ll && !sp && st && ok, o4: !s.ll && !sp && st && !ok };
+        /* DC1：起動許可がないとき、SP_D は起動要求を受けるが OUT_D は出ない */
+        L.n3 = L.o4 && !s.run;
+        var W = { spd: s.run || L.n3 ? 'START' : 'STOP', pvd: s.run ? 'RUNNING' : 'STOPPED' };
         docs.querySelectorAll('[data-l]').forEach(function (g) { g.classList.toggle('on', L[g.dataset.l]); });
-        docs.querySelectorAll('[data-v]').forEach(function (t) { var k = t.dataset.v; t.textContent = k === 'rs' ? (s.run ? 'RUN' : 'STOP') : L[k] ? '1' : '0'; });
+        docs.querySelectorAll('[data-v]').forEach(function (t) { var k = t.dataset.v; t.textContent = W[k] || (L[k] ? '1' : '0'); });
         docs.querySelector('[data-go]').classList.toggle('hit', !!walk || (!!held && held.st));
         docs.querySelector('[data-o="run"]').textContent = s.run ? 'RUN' : 'STOP';
         docs.querySelector('[data-o="rule"]').textContent = rule ? '0' + rule : docs.dataset.none;
