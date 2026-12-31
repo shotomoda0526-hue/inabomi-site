@@ -539,3 +539,66 @@ footer small { margin-left: auto; font-size: 13px; }
     footer small { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 見た目の調整：文字の大きさ・罫線・余白（デモと解析資料には触れない） */
+h1, .sec h2 { font-feature-settings: "palt"; }
+.sec p, .sec li, .hero p, .phead p { text-wrap: pretty; }
+.sec p a, .systems a, .crumb a, .profile a { text-decoration-thickness: 1px; text-decoration-color: #8fb1cf; }
+.sec p a:hover, .systems a:hover, .profile a:hover { text-decoration-color: currentColor; }
+
+/* 冒頭：配管の線を画面の端から端まで通す */
+.hero { overflow: hidden; overflow: clip; }
+.hero h1 { font-size: clamp(32px, 4.3vw, 56px); line-height: 1.38; letter-spacing: 0.01em; }
+.loop { overflow: visible; }
+.loop .dir { fill: #ffffff; stroke: none; }
+
+.sec h2 { font-size: 30px; line-height: 1.4; }
+.phead h1 { font-size: clamp(27px, 3vw, 38px); line-height: 1.4; }
+.rows > div:first-child, .flow li:first-child, .profile > div:first-child { border-top: 2px solid var(--navy); }
+
+/* 対応体制・対応システム例：箱をやめて、横の罫線だけにする */
+.pair { gap: 48px; background: none; border: 0; }
+.pair > div { padding: 20px 0 0; }
+.pair > div + div { border-left: 0; }
+.pair .own { border-top: 2px solid var(--navy); }
+.pair .partner { border-top: 2px solid #9fb1c2; }
+.systems { background: none; border-top: 2px solid var(--navy); }
+.systems th, .systems td { border: 0; border-bottom: 1px solid var(--line); padding: 14px 20px 14px 0; }
+.systems thead th { background: none; color: var(--text); font-size: 14px; font-weight: 500; padding-top: 10px; padding-bottom: 10px; }
+.systems td:last-child { color: var(--ink); }
+
+/* お問い合わせ：冒頭と同じ紺で締める */
+#contact { background: var(--navy); }
+#contact h2, #contact h3, #contact .mail { color: var(--white); }
+#contact p, #contact li, #contact .lead { color: #d5dfe9; }
+#contact .mail-box { padding: 0; background: none; border: 0; }
+#contact .mail { font-size: 30px; line-height: 1.4; text-decoration-thickness: 1px; text-decoration-color: #8fb6d8; }
+#contact .mail + p { margin-top: 12px; }
+#contact .btn { background: var(--white); color: var(--navy); }
+#contact .btn:hover { background: #dce6ef; }
+#contact .copy { background: none; color: var(--white); border-color: #8fb6d8; }
+#contact .copy:hover { background: rgba(255, 255, 255, 0.1); }
+#contact a:focus-visible, #contact button:focus-visible { outline-color: var(--white); }
+#contact .sub { margin-top: 36px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+footer .wrap { border-top: 0; }
+footer { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+
+@media (min-width: 761px) {
+    .hero .wrap { align-items: end; padding-top: 88px; padding-bottom: 44px; }
+    .hero .wrap > div:first-child { padding-bottom: 104px; }
+}
+@media (min-width: 1081px) {
+    /* 長い内容を読んでいる間も、左の見出しを残す */
+    .cols > div:first-child { position: sticky; top: 112px; align-self: start; }
+}
+@media (max-width: 760px) {
+    .sec { padding: 68px 0; }
+    .sec h2 { font-size: 28px; }
+    .pair { gap: 36px; }
+    #contact .mail { font-size: 25px; }
+    .systems tr { display: grid; grid-template-columns: 106px 1fr; grid-template-rows: auto 1fr; gap: 0 14px; margin: 0; padding: 13px 0; border: 0; border-bottom: 1px solid var(--line); }
+    .systems th, .systems td, .systems tbody th { border: 0; padding: 0; }
+    .systems tbody th { grid-row: 1 / span 2; font-size: 14px; word-break: keep-all; }
+    .systems td:nth-child(3) { grid-column: 2; }
+    .systems td:nth-child(2):not(:last-child) { font-size: 14px; }
+}
