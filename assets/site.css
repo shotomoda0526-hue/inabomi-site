@@ -584,8 +584,8 @@ footer .wrap { border-top: 0; }
 footer { border-top: 1px solid rgba(255, 255, 255, 0.22); }
 
 @media (min-width: 761px) {
-    .hero .wrap { align-items: end; padding-top: 88px; padding-bottom: 44px; }
-    .hero .wrap > div:first-child { padding-bottom: 104px; }
+    .hero .wrap { align-items: end; padding-top: 64px; padding-bottom: 44px; }
+    .hero .wrap > div:first-child { padding-bottom: 72px; }
 }
 @media (min-width: 1081px) {
     /* 長い内容を読んでいる間も、左の見出しを残す */
